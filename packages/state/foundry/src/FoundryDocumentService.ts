@@ -698,6 +698,10 @@ export class FoundryDocumentService extends BaseYjsDocumentService<FoundryIntern
     const openToken = {};
     internalDoc.dataSubscriptionOpenToken = openToken;
 
+    // Fires per open/reopen (not reconnect), so no dedupe needed. Best effort: Compass rejects the
+    // view, which must not fail the open.
+    void this.recordDocumentView(docRef).catch(() => {});
+
     this.updateDataStatus(internalDoc, docRef, {
       load: DocumentLoadStatus.LOADING,
     });
