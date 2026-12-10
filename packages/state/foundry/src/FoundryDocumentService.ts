@@ -64,6 +64,7 @@ import type {
   DocumentType,
   FileSystemType,
   InternalYjsDoc,
+  RecordDocumentViewResult,
   SearchDocumentsOptions,
   SearchDocumentsResult,
   UpdateDocumentMetadata,
@@ -402,6 +403,23 @@ export class FoundryDocumentService extends BaseYjsDocumentService<FoundryIntern
     );
 
     return response.owningApplicationId;
+  };
+
+  readonly recordDocumentView = async (
+    docRef: DocumentRef,
+  ): Promise<RecordDocumentViewResult> => {
+    const response = await Documents.recordView(
+      this.app.config.osdkClient,
+      docRef.id,
+      {
+        preview: this.config.usePreviewApi ?? DEFAULT_USE_PREVIEW_API,
+      },
+    );
+
+    return {
+      lastViewed: response.lastViewed,
+      previousLastViewed: response.previousLastViewed,
+    };
   };
 
   readonly createPublishedVersion = async (

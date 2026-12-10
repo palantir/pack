@@ -61,6 +61,7 @@ export type {
   DocumentStatusChangeCallback,
   DocumentSyncStatus,
   DocumentType,
+  RecordDocumentViewResult,
   RecordInvalidCallback,
   SearchDocumentsOptions,
   SearchDocumentsResult,

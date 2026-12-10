@@ -174,6 +174,15 @@ export interface CreatePublishedVersionResult {
 }
 
 /**
+ * Result of recording that the current user viewed a document: the newly recorded last-view time and
+ * the user's previous last-view time, if any. Both are ISO-8601 timestamp strings.
+ */
+export interface RecordDocumentViewResult {
+  readonly lastViewed: string;
+  readonly previousLastViewed?: string;
+}
+
+/**
  * Base interface for specific document service implementations.
  * The DocumentService is responsible for persisting document state,
  * metadata, and providing methods to subscribe and interact with documents.
@@ -253,6 +262,16 @@ export interface DocumentService {
   readonly resolveDocumentApplication: (
     docRef: DocumentRef,
   ) => Promise<string | undefined>;
+
+  /**
+   * Records that the current user has just viewed the document, updating their per-user last-view
+   * time, and returns the newly recorded time and the user's previous last-view time. Requires view
+   * permission. Only artifact-backed documents track per-user views. Recording a view on a
+   * Compass-backed document rejects with `RecordViewNotSupportedForFileSystem`.
+   */
+  readonly recordDocumentView: (
+    docRef: DocumentRef,
+  ) => Promise<RecordDocumentViewResult>;
 
   /**
    * Publishes the document's current persisted state as an immutable published version. Rejects if
