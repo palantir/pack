@@ -49,6 +49,7 @@ import type {
   RecordChangeCallback,
   RecordCollectionChangeCallback,
   RecordDeleteCallback,
+  RecordDocumentViewResult,
   RecordInvalidCallback,
   SearchDocumentsOptions,
   SearchDocumentsResult,
@@ -126,6 +127,14 @@ export interface StateModule {
   readonly resolveDocumentApplication: (
     docRef: DocumentRef,
   ) => Promise<string | undefined>;
+
+  /**
+   * Rejects with `RecordViewNotSupportedForFileSystem` for Compass-backed documents, which do not
+   * track per-user views.
+   */
+  readonly recordDocumentView: (
+    docRef: DocumentRef,
+  ) => Promise<RecordDocumentViewResult>;
 
   /** Rejects for a published version doc ref, which is read-only. Use the live draft ref. */
   readonly createPublishedVersion: (
@@ -395,6 +404,12 @@ export class StateModuleImpl implements StateModule {
     docRef: DocumentRef,
   ): Promise<string | undefined> {
     return this.documentService.resolveDocumentApplication(docRef);
+  }
+
+  async recordDocumentView(
+    docRef: DocumentRef,
+  ): Promise<RecordDocumentViewResult> {
+    return this.serviceFor(docRef).recordDocumentView(docRef);
   }
 
   async createPublishedVersion(

@@ -61,6 +61,7 @@ import type {
   RecordChangeCallback,
   RecordCollectionChangeCallback,
   RecordDeleteCallback,
+  RecordDocumentViewResult,
   RecordInvalidCallback,
   SearchDocumentsOptions,
   SearchDocumentsResult,
@@ -225,6 +226,10 @@ export abstract class BaseYjsDocumentService<TDoc extends InternalYjsDoc = Inter
   abstract readonly resolveDocumentApplication: (
     docRef: DocumentRef,
   ) => Promise<string | undefined>;
+
+  abstract readonly recordDocumentView: (
+    docRef: DocumentRef,
+  ) => Promise<RecordDocumentViewResult>;
 
   abstract readonly createPublishedVersion: (
     docRef: DocumentRef,

@@ -217,6 +217,7 @@ class PublishedVersionDocumentService extends BaseYjsDocumentService {
     "getDocumentTypeOperationalVersion",
   );
   readonly resolveDocumentApplication = rejectNotSupported("resolveDocumentApplication");
+  readonly recordDocumentView = rejectNotSupported("recordDocumentView");
   readonly listPublishedVersions = rejectNotSupported("listPublishedVersions");
   readonly getPublishedVersion = rejectNotSupported("getPublishedVersion");
   readonly getLatestPublishedVersion = rejectNotSupported("getLatestPublishedVersion");
