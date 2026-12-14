@@ -1,5 +1,77 @@
 # @palantir/pack.state.foundry
 
+## 0.37.0
+
+### Patch Changes
+
+- Updated dependencies [1503704]
+  - @palantir/pack.state.foundry-event@0.37.0
+  - @palantir/pack.auth@0.37.0
+  - @palantir/pack.core@0.37.0
+  - @palantir/pack.document-schema.model-types@0.37.0
+  - @palantir/pack.state.core@0.37.0
+
+## 0.36.0
+
+### Patch Changes
+
+- Updated dependencies [214fed5]
+  - @palantir/pack.document-schema.model-types@0.36.0
+  - @palantir/pack.state.core@0.36.0
+  - @palantir/pack.state.foundry-event@0.36.0
+  - @palantir/pack.auth@0.36.0
+  - @palantir/pack.core@0.36.0
+
+## 0.35.0
+
+### Minor Changes
+
+- f5c100e: Regenerate the platform SDK from api-gateway 1.1895.0, which adds the `resourceIdentifierRef` field value type (`FieldValueResourceIdentifierRef`). `state.foundry`, `state.foundry-event`, and `document-schema.type-gen` now require api-gateway 1.1895.0 or newer, and gotham-objects-gateway 2.959.0 or newer on stacks that run it.
+
+### Patch Changes
+
+- Updated dependencies [f5c100e]
+- Updated dependencies [bd7dfef]
+  - @palantir/pack.core@0.35.0
+  - @palantir/pack.state.foundry-event@0.35.0
+  - @palantir/pack.document-schema.model-types@0.35.0
+  - @palantir/pack.state.core@0.35.0
+  - @palantir/pack.auth@0.35.0
+
+## 0.34.0
+
+### Minor Changes
+
+- 8810d4c: Fix imports of package subpaths, such as `@palantir/pack.core/generatedPlatformSdk`. The `"./*"` entry in each package's `exports` pointed at `build/js/public/*.js` and `build/cjs/public/*.js`, which the build never writes. It now points at `build/esm/public/*.js` and `build/cjs/public/*.cjs`.
+- 8810d4c: Use the generated platform SDK instead of npm `@osdk/foundry.pack`. PACK now generates the Pack API client itself into `@palantir/pack.core` (imported as `@palantir/pack.core/generatedPlatformSdk`), and `state.foundry`, `state.foundry-event`, and `document-schema.type-gen` use it. It is generated from api-gateway 1.1885.0, which adds union variant metadata (`variantMetadata`) and `Documents.recordView`. These packages now require api-gateway 1.1885.0 or newer, and gotham-objects-gateway 2.955.0 or newer on stacks that run it.
+
+### Patch Changes
+
+- Updated dependencies [8810d4c]
+- Updated dependencies [8810d4c]
+- Updated dependencies [9e646b9]
+  - @palantir/pack.auth@0.34.0
+  - @palantir/pack.core@0.34.0
+  - @palantir/pack.document-schema.model-types@0.34.0
+  - @palantir/pack.state.core@0.34.0
+  - @palantir/pack.state.foundry-event@0.34.0
+
+## 0.33.0
+
+### Minor Changes
+
+- 78774fb: Map `publishedVersionCreate` and `publishedVersionDelete` activity events to typed `ActivityEventDataType.PUBLISHED_VERSION_CREATE` and `PUBLISHED_VERSION_DELETE` events with `publishedVersionId`, `name`, and `description`. They were previously delivered as `UNKNOWN`.
+
+### Patch Changes
+
+- Updated dependencies [78774fb]
+- Updated dependencies [5431a80]
+  - @palantir/pack.document-schema.model-types@0.33.0
+  - @palantir/pack.state.core@0.33.0
+  - @palantir/pack.state.foundry-event@0.33.0
+  - @palantir/pack.auth@0.33.0
+  - @palantir/pack.core@0.33.0
+
 ## 0.32.0
 
 ### Patch Changes

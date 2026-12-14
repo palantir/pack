@@ -1,5 +1,54 @@
 # @palantir/pack.sdkgen.pack-versioned-template
 
+## 0.37.0
+
+### Patch Changes
+
+- @palantir/pack.document-schema.model-types@0.37.0
+- @palantir/pack.document-schema.type-gen@0.37.0
+
+## 0.36.0
+
+### Patch Changes
+
+- Updated dependencies [214fed5]
+- Updated dependencies [bbdda7b]
+  - @palantir/pack.document-schema.model-types@0.36.0
+  - @palantir/pack.document-schema.type-gen@0.36.0
+
+## 0.35.0
+
+### Patch Changes
+
+- Updated dependencies [f5c100e]
+- Updated dependencies [bd7dfef]
+  - @palantir/pack.document-schema.type-gen@0.35.0
+  - @palantir/pack.document-schema.model-types@0.35.0
+
+## 0.34.0
+
+### Minor Changes
+
+- 9e646b9: Point the `"./*"` entry in each sdkgen template's `exports` at `build/esm/public/*.js` and `build/cjs/public/*.cjs`, matching the other PACK packages. It pointed at `build/js/public/*.js` and `build/cjs/public/*.js`, which the build never writes.
+
+### Patch Changes
+
+- Updated dependencies [8810d4c]
+- Updated dependencies [8810d4c]
+- Updated dependencies [9e646b9]
+  - @palantir/pack.document-schema.model-types@0.34.0
+  - @palantir/pack.document-schema.type-gen@0.34.0
+
+## 0.33.0
+
+### Patch Changes
+
+- Updated dependencies [78774fb]
+- Updated dependencies [5431a80]
+- Updated dependencies [d1d5f1f]
+  - @palantir/pack.document-schema.model-types@0.33.0
+  - @palantir/pack.document-schema.type-gen@0.33.0
+
 ## 0.32.0
 
 ### Patch Changes

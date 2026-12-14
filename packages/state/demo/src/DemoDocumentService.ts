@@ -45,6 +45,7 @@ import type {
   CreatePublishedVersionResult,
   DocumentType,
   InternalYjsDoc,
+  RecordDocumentViewResult,
   SearchDocumentsOptions,
   SearchDocumentsResult,
   UpdateDocumentMetadata,
@@ -367,6 +368,16 @@ export class DemoDocumentService extends BaseYjsDocumentService<DemoInternalDoc>
     return Promise.reject(
       new Error(
         "resolveDocumentApplication is not supported by the demo document service",
+      ),
+    );
+  };
+
+  readonly recordDocumentView = (
+    _docRef: DocumentRef,
+  ): Promise<RecordDocumentViewResult> => {
+    return Promise.reject(
+      new Error(
+        "recordDocumentView is not supported by the demo document service",
       ),
     );
   };

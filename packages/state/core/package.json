@@ -1,6 +1,6 @@
 {
   "name": "@palantir/pack.state.core",
-  "version": "0.32.0",
+  "version": "0.37.0",
   "description": "PACK State logic and utilities",
   "license": "Apache-2.0",
   "repository": {
@@ -21,9 +21,9 @@
       "browser": "./build/browser/public/*.js",
       "import": {
         "types": "./build/types/public/*.d.ts",
-        "default": "./build/js/public/*.js"
+        "default": "./build/esm/public/*.js"
       },
-      "require": "./build/cjs/public/*.js",
+      "require": "./build/cjs/public/*.cjs",
       "default": "./build/browser/public/*.js"
     }
   },

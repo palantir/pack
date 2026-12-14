@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import type { FieldValueType, RecordDef, UnionDef } from "@osdk/foundry.pack";
+import type { FieldValueType, RecordDef, UnionDef } from "@palantir/pack.core/generatedPlatformSdk";
 import { describe, expect, it } from "vitest";
 import type {
   IModelDef,
@@ -26,6 +26,33 @@ import { IFieldValueUnion } from "../../../lib/pack-docschema-api/pack-docschema
 import { convertIrToWireSchema } from "../convertIrToWireSchema.js";
 
 describe("convertIrToWireSchema", () => {
+  it("should pass through the minor version a field was added in", () => {
+    const record: IRecordDef = {
+      key: "Shape",
+      name: "Shape",
+      fields: [
+        {
+          key: "label",
+          name: "label",
+          fieldType: { type: "value", value: IFieldValueUnion.string({}) },
+          metadata: { addedInVersion: 2, addedInMinorVersion: 1 },
+          isOptional: true,
+        },
+      ],
+    };
+    const ir: IRealTimeDocumentSchema = {
+      name: "Test",
+      description: "Test schema",
+      version: 2,
+      primaryModelKeys: ["Shape"],
+      models: { Shape: { type: "record", record } as IModelDef },
+    };
+
+    const shape = convertIrToWireSchema(ir).models["Shape"] as { type: "record" } & RecordDef;
+
+    expect(shape.fields[0]!.metadata).toEqual({ addedInVersion: 2, addedInMinorVersion: 1 });
+  });
+
   it("should flatten record model and rename fields correctly", () => {
     const record: IRecordDef = {
       key: "Person",
@@ -105,6 +132,29 @@ describe("convertIrToWireSchema", () => {
     expect(shape.discriminant).toBe("shapeType");
     expect(shape.variants).toEqual({ circle: "Circle", square: "Square" });
     expect("union" in shape).toBe(false); // no conjure nesting
+    expect(JSON.parse(JSON.stringify(shape))).not.toHaveProperty("variantMetadata");
+  });
+
+  it("should pass through the version each later-added variant was added in", () => {
+    const union: IUnionDef = {
+      key: "Shape",
+      discriminant: "type",
+      name: "Shape",
+      variants: { circle: "Circle", square: "Square" },
+      metadata: { addedInVersion: 1 },
+      variantMetadata: { square: { addedInVersion: 2 } },
+    };
+    const ir: IRealTimeDocumentSchema = {
+      name: "Test",
+      description: "Test",
+      version: 2,
+      primaryModelKeys: ["Shape"],
+      models: { Shape: { type: "union", union } as IModelDef },
+    };
+
+    const shape = convertIrToWireSchema(ir).models["Shape"] as { type: "union" } & UnionDef;
+
+    expect(shape.variantMetadata).toEqual({ square: { addedInVersion: 2 } });
   });
 
   it("should convert value field type with FieldValueType wrapper", () => {
@@ -200,9 +250,9 @@ describe("convertIrToWireSchema", () => {
       payload: Record<string, unknown>;
     }> = [
       {
-        fn: IFieldValueUnion.resourceRef,
-        type: "resourceRef",
-        payload: { resourceRids: ["rid3"] },
+        fn: IFieldValueUnion.resourceIdentifierRef,
+        type: "resourceIdentifierRef",
+        payload: { resourceRids: ["rid4"] },
       },
       { fn: IFieldValueUnion.boolean, type: "boolean", payload: {} },
       { fn: IFieldValueUnion.datetime, type: "datetime", payload: {} },

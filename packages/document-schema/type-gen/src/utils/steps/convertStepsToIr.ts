@@ -24,6 +24,7 @@ import type {
   IFieldDef,
   IRealTimeDocumentSchema,
   IRecordDef,
+  ISchemaMeta,
   IUnionDef,
 } from "../../lib/pack-docschema-api/pack-docschema-ir/index.js";
 import {
@@ -51,6 +52,10 @@ export interface SchemaMetadata {
 export interface SchemaProvenance {
   readonly fieldVersions?: Record<string, Record<string, number>>;
   readonly modelVersions?: Record<string, number>;
+  readonly fieldMinorVersions?: Record<string, Record<string, number>>;
+  readonly modelMinorVersions?: Record<string, number>;
+  readonly variantVersions?: Record<string, Record<string, number>>;
+  readonly variantMinorVersions?: Record<string, Record<string, number>>;
   readonly deprecations?: P.VersionDeprecations;
 }
 
@@ -160,9 +165,11 @@ export function convertRecordDefToIr(
 ): IRecordDef {
   const modelKey = exportKey ?? recordDef.name;
   const fieldVersions = provenance?.fieldVersions?.[modelKey];
+  const fieldMinorVersions = provenance?.fieldMinorVersions?.[modelKey];
   const deprecations = provenance?.deprecations?.[modelKey];
   const fields = Object.entries(recordDef.fields).map(([fieldKey, fieldType]): IFieldDef => {
     const dep = deprecations?.[fieldKey];
+    const addedInMinorVersion = fieldMinorVersions?.[fieldKey] ?? 0;
     return {
       key: fieldKey,
       name: fieldKey,
@@ -170,6 +177,7 @@ export function convertRecordDefToIr(
       fieldType: convertTypeToFieldTypeUnion(fieldType, nameToExportKey),
       metadata: {
         addedInVersion: fieldVersions?.[fieldKey] ?? fallbackVersion,
+        ...(addedInMinorVersion > 0 ? { addedInMinorVersion } : {}),
         ...(dep != null
           ? {
             deprecatedFromVersion: dep.fromVersion,
@@ -207,6 +215,21 @@ export function convertUnionDefToIr(
   );
 
   const unionAddedIn = provenance?.modelVersions?.[modelKey] ?? fallbackVersion;
+  const unionAddedInMinor = provenance?.modelMinorVersions?.[modelKey] ?? 0;
+
+  // Only variants added after the union get an entry; the rest inherit the union's version. A union
+  // that never gained a variant has no variantMetadata, so its output stays the same.
+  const variantMetadata: Record<string, ISchemaMeta> = {};
+  for (const variantName of Object.keys(unionDef.variants)) {
+    const addedIn = provenance?.variantVersions?.[modelKey]?.[variantName] ?? unionAddedIn;
+    const addedInMinor = provenance?.variantMinorVersions?.[modelKey]?.[variantName] ?? 0;
+    if (addedIn !== unionAddedIn || addedInMinor !== unionAddedInMinor) {
+      variantMetadata[variantName] = {
+        addedInVersion: addedIn,
+        ...(addedInMinor > 0 ? { addedInMinorVersion: addedInMinor } : {}),
+      };
+    }
+  }
 
   return {
     key: modelKey,
@@ -214,7 +237,11 @@ export function convertUnionDefToIr(
     description: unionDef.docs,
     discriminant: unionDef.discriminant,
     variants: Object.fromEntries(variantEntries),
-    metadata: { addedInVersion: unionAddedIn },
+    metadata: {
+      addedInVersion: unionAddedIn,
+      ...(unionAddedInMinor > 0 ? { addedInMinorVersion: unionAddedInMinor } : {}),
+    },
+    ...(Object.keys(variantMetadata).length > 0 ? { variantMetadata } : {}),
   };
 }
 
@@ -239,7 +266,7 @@ export function convertTypeToFieldTypeUnion(
       // Optional flag is handled at field level; unwrap and recurse on inner type
       return convertTypeToFieldTypeUnion(schemaType.item as P.Type, nameToExportKey);
 
-    case "resourceRef":
+    case "resourceIdentifierRef":
     case "boolean":
     case "docRef":
     case "double":
@@ -267,8 +294,8 @@ function convertTypeToFieldValueUnion(
           + "Wrap the inner array in a record instead.",
       );
 
-    case "resourceRef":
-      return IFieldValueUnion.resourceRef({
+    case "resourceIdentifierRef":
+      return IFieldValueUnion.resourceIdentifierRef({
         resourceRids: [],
       });
 

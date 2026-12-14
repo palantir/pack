@@ -17,6 +17,7 @@
 /** Type descriptor for a field, enabling recursive lens application. */
 export type FieldTypeDescriptor =
   | { kind: "primitive" }
+  | { kind: "packRef"; refType: "docRef" | "objectRef" | "resourceRef" | "userRef" }
   | { kind: "modelRef"; model: string }
   | { kind: "array"; element: FieldTypeDescriptor }
   | { kind: "map"; value: FieldTypeDescriptor }
@@ -38,8 +39,10 @@ export interface FieldDef {
 }
 
 export interface UpgradeStepDef {
-  /** Schema version this step upgrades to. Unique within a model's chain. */
+  /** Major version that added this step's fields, e.g. 3 for a step added in 3.2. */
   addedInVersion: number;
+  /** Minor version that added this step's fields, e.g. 2 for 3.2. Absent means 0. */
+  addedInMinorVersion?: number;
   fields: Record<string, FieldLensDef>;
   removedFields?: string[];
 }
@@ -63,6 +66,8 @@ export interface UnionUpgradeRegistry<ModelName extends string = string> {
   discriminant: string;
   /** Maps discriminant values to variant model names in the UpgradeRegistryMap. */
   variants: Record<string, string>;
+  /** Major version each variant was added in, for variants added after the union. */
+  variantAddedInVersions?: Record<string, number>;
 }
 
 export type UpgradeRegistryEntry = UpgradeRegistry | UnionUpgradeRegistry;
@@ -73,7 +78,8 @@ export type UpgradeRegistryMap = Record<string, UpgradeRegistryEntry>;
  * Runtime-supplied collection of forward upgrade functions. The application
  * passes a `DocumentUpgradeFns` value to the generated `DocumentModel(...)`
  * factory at boot; the factory installs it on the schema's metadata under
- * this loose shape: `fns[modelName][\`v${addedInVersion}\`][fieldName] -> fn`.
+ * this loose shape: `fns[modelName][stepKey][fieldName] -> fn`, where `stepKey` is
+ * `v2` for version 2.0 and `v2_1` for version 2.1.
  *
  * The generated `DocumentUpgradeFns` interface is a precisely-typed refinement
  * of this shape; both `BaseYjsDocumentService` and `applyReadLens` read from

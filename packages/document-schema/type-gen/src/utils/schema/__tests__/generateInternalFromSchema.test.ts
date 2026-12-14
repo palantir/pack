@@ -14,14 +14,17 @@
  * limitations under the License.
  */
 
+import * as P from "@palantir/pack.schema";
+import { defineRecord, defineSchema, defineSchemaUpdate, nextSchema } from "@palantir/pack.schema";
 import path from "path";
 import { describe, expect, it } from "vitest";
 import { generateInternalFromChain } from "../generateInternalFromSchema.js";
-import { resolveSchemaChain } from "../resolveSchemaChain.js";
+import { collapseChainToMajors, resolveSchemaChain } from "../resolveSchemaChain.js";
 import {
   nestedOptionalsSchema,
   nestedUnionSchema,
   optionalToRequiredFieldSchema,
+  refFieldsSchema,
   singleVersionSchema,
   twoVersionDerivedFieldsSchema,
   twoVersionFieldRemovalSchema,
@@ -36,6 +39,13 @@ describe("generateInternalFromChain", () => {
     const result = generateInternalFromChain(resolveSchemaChain(singleVersionSchema));
     await expect(await formatInternalTypesSnapshot(result)).toMatchFileSnapshot(
       path.join(snapshotDir, "single-version.snap"),
+    );
+  });
+
+  it("ref fields, including ResourceIdentifierRef's stored shape and descriptor", async () => {
+    const result = generateInternalFromChain(resolveSchemaChain(refFieldsSchema));
+    await expect(await formatInternalTypesSnapshot(result)).toMatchFileSnapshot(
+      path.join(snapshotDir, "ref-fields.snap"),
     );
   });
 
@@ -85,5 +95,58 @@ describe("generateInternalFromChain", () => {
     await expect(await formatInternalTypesSnapshot(result)).toMatchFileSnapshot(
       path.join(snapshotDir, "two-version-optional-fields.snap"),
     );
+  });
+});
+
+describe("generateInternalFromChain minor versions", () => {
+  const v1 = defineSchema({
+    Shape: defineRecord("Shape", { docs: "A shape", fields: { color: P.String } }),
+  });
+  const v1_1 = nextSchema(v1, { bump: "minor" })
+    .addSchemaUpdate(
+      defineSchemaUpdate("addFields", (schema: P.SchemaBuilder<typeof v1.models>) => ({
+        Shape: schema.Shape
+          .addField("label", P.String)
+          .addField("note", P.Optional(P.String))
+          .build(),
+      })),
+    )
+    .build();
+
+  function resolveForSdk() {
+    const { chain, latestVersion, minVersion } = resolveSchemaChain(v1_1);
+    return { chain: collapseChainToMajors(chain), latestVersion, minVersion, stepChain: chain };
+  }
+
+  it("emits a minor-version upgrade step and keyed upgrade functions", () => {
+    const result = generateInternalFromChain(resolveForSdk());
+
+    expect(result.upgrades).toContain("addedInMinorVersion: 1");
+    expect(result.internalUpgradeFns).toContain("v1_1: {");
+    expect(result.internalUpgradeFns).toContain("label: () => Shape__v1[\"label\"]");
+    expect(result.internalUpgradeFns).not.toContain("note:");
+    // Fields added in 1.1 are missing from 1.0 records, so the raw internal type keeps them optional.
+    expect(result.internalTypes).toContain("readonly label?: string;");
+  });
+});
+
+describe("generateInternalFromChain union variants", () => {
+  it("records the version of a variant added after the union", () => {
+    const Circle = defineRecord("Circle", { docs: "", fields: { radius: P.Double } });
+    const Square = defineRecord("Square", { docs: "", fields: { side: P.Double } });
+    const v1 = defineSchema({
+      Circle,
+      Square,
+      Shape: P.defineUnion("Shape", { docs: "", variants: { circle: Circle } }),
+    });
+    const v2 = nextSchema(v1)
+      .addSchemaUpdate(defineSchemaUpdate("addSquare", schema => ({
+        Shape: schema.Shape.addVariant("square", Square).build(),
+      })))
+      .build();
+
+    const result = generateInternalFromChain(resolveSchemaChain(v2));
+
+    expect(result.upgrades).toContain("variantAddedInVersions: {\n    \"square\": 2,\n  },");
   });
 });

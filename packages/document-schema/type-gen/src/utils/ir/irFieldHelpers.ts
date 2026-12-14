@@ -20,6 +20,24 @@ import type { IFieldValueUnion } from "../../lib/pack-docschema-api/pack-docsche
 import type { IRealTimeDocumentSchema } from "../../lib/pack-docschema-api/pack-docschema-ir/realTimeDocumentSchema.js";
 import { versionedSchemaName, versionedTypeName } from "../schema/runtimeSchema.js";
 
+// Ref fields the SDK stores in Yjs as tagged objects, and the `__type` each is stored with. Apps
+// see the ref string; internal types and the UpgradeLens descriptor see the stored object.
+const STORED_PACK_REF_TYPES = {
+  docRef: "docRef",
+  object: "objectRef",
+  resourceIdentifierRef: "resourceRef",
+  userRef: "userRef",
+} as const satisfies Partial<Record<IFieldValueUnion["type"], string>>;
+
+function storedPackRefTs(refType: string): string {
+  return `{ readonly __packRef: 1; readonly __type: "${refType}"; readonly __ref: string }`;
+}
+
+function storedPackRefZod(refType: string): string {
+  return `z.object({ __packRef: z.literal(1), __type: z.literal("${refType}"), `
+    + `__ref: z.string() })`;
+}
+
 // ---------------------------------------------------------------------------
 // Public read-type TypeScript conversion
 // ---------------------------------------------------------------------------
@@ -57,7 +75,7 @@ function convertFieldValueToTypeScript(
   switch (value.type) {
     // Ref fields hold the bare id, so emit the id type — not the <X>Ref handle, which is
     // an object and would contradict the `string` / `z.string()` internal representation.
-    case "resourceRef":
+    case "resourceIdentifierRef":
       return "ResourceRid";
     case "boolean":
       return "boolean";
@@ -120,7 +138,7 @@ function convertFieldValueToZodSchema(
   switch (value.type) {
     case "boolean":
       return "z.boolean()";
-    case "resourceRef":
+    case "resourceIdentifierRef":
     case "datetime":
     case "docRef":
     case "mediaRef":
@@ -194,15 +212,16 @@ function convertFieldValueToInternalTs(value: IFieldValueUnion): string {
     case "double":
     case "integer":
       return "number";
-    case "resourceRef":
     case "datetime":
-    case "docRef":
     case "mediaRef":
-    case "object":
     case "string":
     case "text":
-    case "userRef":
       return "string";
+    case "docRef":
+    case "object":
+    case "resourceIdentifierRef":
+    case "userRef":
+      return storedPackRefTs(STORED_PACK_REF_TYPES[value.type]);
     case "modelRef":
     case "unmanagedJson":
       return "unknown";
@@ -259,15 +278,16 @@ function convertFieldValueToInternalZod(value: IFieldValueUnion): string {
     case "double":
     case "integer":
       return "z.number()";
-    case "resourceRef":
     case "datetime":
-    case "docRef":
     case "mediaRef":
-    case "object":
     case "string":
     case "text":
-    case "userRef":
       return "z.string()";
+    case "docRef":
+    case "object":
+    case "resourceIdentifierRef":
+    case "userRef":
+      return storedPackRefZod(STORED_PACK_REF_TYPES[value.type]);
     case "modelRef":
     case "unmanagedJson":
       return "z.unknown()";
@@ -320,6 +340,11 @@ function convertFieldValueToDescriptor(value: IFieldValueUnion): string {
       const modelKey = value.modelRef.modelTypes[0]!;
       return `{ kind: "modelRef", model: "${modelKey}" }`;
     }
+    case "docRef":
+    case "object":
+    case "resourceIdentifierRef":
+    case "userRef":
+      return `{ kind: "packRef", refType: "${STORED_PACK_REF_TYPES[value.type]}" }`;
     default:
       return `{ kind: "primitive" }`;
   }
@@ -330,7 +355,7 @@ function convertFieldValueToDescriptor(value: IFieldValueUnion): string {
 // ---------------------------------------------------------------------------
 
 /**
- * Detect which external ref types (ResourceRef, DocumentRef, MediaRef, ObjectRef,
+ * Detect which external ref types (ResourceIdentifierRef, DocRef, MediaRef, ObjectRef,
  * UserRef) are used anywhere in the IR schema.
  */
 export function detectUsedRefTypes(ir: IRealTimeDocumentSchema): Set<string> {
@@ -360,7 +385,7 @@ function scanFieldTypeForRefs(fieldType: IFieldTypeUnion, out: Set<string>): voi
 
 function scanFieldValueForRefs(value: IFieldValueUnion, out: Set<string>): void {
   switch (value.type) {
-    case "resourceRef":
+    case "resourceIdentifierRef":
       out.add("ResourceRid");
       break;
     case "docRef":
@@ -412,8 +437,8 @@ function collectReferencedValuesTypes(
 // ---------------------------------------------------------------------------
 
 /**
- * Detect the external ref type (resourceRef, docRef, mediaRef, objectRef, userRef) of a
- * field, if any.
+ * Detect the external ref type of a field, if any: `resourceRef` (for a
+ * `resourceIdentifierRef` field), `docRef`, `mediaRef`, `objectRef`, or `userRef`.
  */
 export function findExternalRefType(fieldType: IFieldTypeUnion): string | undefined {
   switch (fieldType.type) {
@@ -428,7 +453,7 @@ export function findExternalRefType(fieldType: IFieldTypeUnion): string | undefi
 
 function findExternalRefValueType(value: IFieldValueUnion): string | undefined {
   switch (value.type) {
-    case "resourceRef":
+    case "resourceIdentifierRef":
       return "resourceRef";
     case "docRef":
       return "docRef";

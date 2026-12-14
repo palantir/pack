@@ -165,6 +165,8 @@ class PublishedVersionDocumentService extends BaseYjsDocumentService {
 
   protected onMetadataSubscriptionClosed(): void {}
 
+  override readonly createRecord = rejectReadOnly;
+
   override readonly setRecord = rejectReadOnly;
 
   override readonly updateRecord = rejectReadOnly;
@@ -215,6 +217,7 @@ class PublishedVersionDocumentService extends BaseYjsDocumentService {
     "getDocumentTypeOperationalVersion",
   );
   readonly resolveDocumentApplication = rejectNotSupported("resolveDocumentApplication");
+  readonly recordDocumentView = rejectNotSupported("recordDocumentView");
   readonly listPublishedVersions = rejectNotSupported("listPublishedVersions");
   readonly getPublishedVersion = rejectNotSupported("getPublishedVersion");
   readonly getLatestPublishedVersion = rejectNotSupported("getLatestPublishedVersion");

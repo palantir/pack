@@ -1,6 +1,6 @@
 {
   "name": "@palantir/pack.document-schema.type-gen",
-  "version": "0.32.0",
+  "version": "0.37.0",
   "description": "TypeScript type generation from document schema",
   "license": "Apache-2.0",
   "repository": {
@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@osdk/client": "catalog:",
-    "@osdk/foundry.pack": "catalog:",
+    "@palantir/pack.core": "workspace:*",
     "@palantir/pack.document-schema.model-types": "workspace:~",
     "@palantir/pack.schema": "workspace:*",
     "commander": "catalog:",
@@ -60,5 +60,19 @@
   ],
   "main": "./build/esm/index.js",
   "types": "./build/types/index.d.ts",
+  "sls": {
+    "dependencies": {
+      "com.palantir.foundry.api:api-gateway": {
+        "minVersion": "1.1895.0",
+        "maxVersion": "1.x.x",
+        "optional": false
+      },
+      "com.palantir.gotham:gotham-objects-gateway": {
+        "minVersion": "2.959.0",
+        "maxVersion": "2.x.x",
+        "optional": true
+      }
+    }
+  },
   "type": "module"
 }

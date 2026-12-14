@@ -21,6 +21,7 @@ import type { RecordId, RecordRef } from "@palantir/pack.document-schema.model-t
 import { isValidRecordRef } from "@palantir/pack.state.core";
 import { useRecords } from "@palantir/pack.state.react";
 import { useCallback } from "react";
+import { getNewShapeTitle } from "../utils/shapeTitles.js";
 
 export interface UseCanvasShapesResult {
   readonly addShape: (
@@ -54,11 +55,11 @@ export function useCanvasShapes(doc: VersionedDocRef): UseCanvasShapesResult {
         1: doc =>
           doc.withTransaction(
             () => {
-              void doc.setRecord(NodeShapeModel, id, {
+              void doc.createRecord(NodeShapeModel, {
                 ...bounds,
                 color,
                 shapeType,
-              });
+              }, id);
             },
             doc.describeEdit(CanvasActivityModel, {
               activityType: "shapeAdded",
@@ -68,7 +69,7 @@ export function useCanvasShapes(doc: VersionedDocRef): UseCanvasShapesResult {
         2: doc =>
           doc.withTransaction(
             () => {
-              void doc.setRecord(NodeShapeModel, id, v2ShapeData);
+              void doc.createRecord(NodeShapeModel, v2ShapeData, id);
             },
             doc.describeEdit(CanvasActivityModel, {
               activityType: "shapeAdded",
@@ -78,7 +79,10 @@ export function useCanvasShapes(doc: VersionedDocRef): UseCanvasShapesResult {
         3: doc =>
           doc.withTransaction(
             () => {
-              void doc.setRecord(NodeShapeModel, id, v2ShapeData);
+              void doc.createRecord(NodeShapeModel, {
+                ...v2ShapeData,
+                title: getNewShapeTitle(shapeType),
+              }, id);
             },
             doc.describeEdit(CanvasActivityModel, {
               activityType: "shapeAdded",
@@ -88,7 +92,10 @@ export function useCanvasShapes(doc: VersionedDocRef): UseCanvasShapesResult {
         4: doc =>
           doc.withTransaction(
             () => {
-              void doc.setRecord(NodeShapeModel, id, v2ShapeData);
+              void doc.createRecord(NodeShapeModel, {
+                ...v2ShapeData,
+                title: getNewShapeTitle(shapeType),
+              }, id);
             },
             doc.describeEdit(CanvasActivityModel, {
               activityType: "shapeAdded",

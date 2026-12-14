@@ -1,5 +1,62 @@
 # @palantir/pack.state.react
 
+## 0.37.0
+
+### Patch Changes
+
+- @palantir/pack.auth@0.37.0
+- @palantir/pack.core@0.37.0
+- @palantir/pack.document-schema.model-types@0.37.0
+- @palantir/pack.state.core@0.37.0
+
+## 0.36.0
+
+### Patch Changes
+
+- Updated dependencies [214fed5]
+  - @palantir/pack.document-schema.model-types@0.36.0
+  - @palantir/pack.state.core@0.36.0
+  - @palantir/pack.auth@0.36.0
+  - @palantir/pack.core@0.36.0
+
+## 0.35.0
+
+### Patch Changes
+
+- Updated dependencies [f5c100e]
+- Updated dependencies [bd7dfef]
+  - @palantir/pack.core@0.35.0
+  - @palantir/pack.document-schema.model-types@0.35.0
+  - @palantir/pack.state.core@0.35.0
+  - @palantir/pack.auth@0.35.0
+
+## 0.34.0
+
+### Minor Changes
+
+- 8810d4c: Fix imports of package subpaths, such as `@palantir/pack.core/generatedPlatformSdk`. The `"./*"` entry in each package's `exports` pointed at `build/js/public/*.js` and `build/cjs/public/*.js`, which the build never writes. It now points at `build/esm/public/*.js` and `build/cjs/public/*.cjs`.
+
+### Patch Changes
+
+- Updated dependencies [8810d4c]
+- Updated dependencies [8810d4c]
+- Updated dependencies [9e646b9]
+  - @palantir/pack.auth@0.34.0
+  - @palantir/pack.core@0.34.0
+  - @palantir/pack.document-schema.model-types@0.34.0
+  - @palantir/pack.state.core@0.34.0
+
+## 0.33.0
+
+### Patch Changes
+
+- Updated dependencies [78774fb]
+- Updated dependencies [5431a80]
+  - @palantir/pack.document-schema.model-types@0.33.0
+  - @palantir/pack.state.core@0.33.0
+  - @palantir/pack.auth@0.33.0
+  - @palantir/pack.core@0.33.0
+
 ## 0.32.0
 
 ### Patch Changes

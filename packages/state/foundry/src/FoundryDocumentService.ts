@@ -14,6 +14,14 @@
  * limitations under the License.
  */
 
+import { getAuthModule } from "@palantir/pack.auth";
+import {
+  assertNever,
+  getOntologyRid,
+  type ModuleConfigTuple,
+  type PackAppInternal,
+  type Unsubscribe,
+} from "@palantir/pack.core";
 import type {
   ClientSupportedVersionRange,
   CreateDocumentRequest,
@@ -25,16 +33,12 @@ import type {
   DocumentTypeV2 as WireDocumentTypeV2,
   PublishedVersion as WirePublishedVersion,
   SearchDocumentsRequest,
-} from "@osdk/foundry.pack";
-import { Documents, DocumentTypes, PublishedVersions } from "@osdk/foundry.pack";
-import { getAuthModule } from "@palantir/pack.auth";
+} from "@palantir/pack.core/generatedPlatformSdk";
 import {
-  assertNever,
-  getOntologyRid,
-  type ModuleConfigTuple,
-  type PackAppInternal,
-  type Unsubscribe,
-} from "@palantir/pack.core";
+  Documents,
+  DocumentTypes,
+  PublishedVersions,
+} from "@palantir/pack.core/generatedPlatformSdk";
 import type {
   ActivityEvent,
   DocumentId,
@@ -60,6 +64,7 @@ import type {
   DocumentType,
   FileSystemType,
   InternalYjsDoc,
+  RecordDocumentViewResult,
   SearchDocumentsOptions,
   SearchDocumentsResult,
   UpdateDocumentMetadata,
@@ -400,6 +405,23 @@ export class FoundryDocumentService extends BaseYjsDocumentService<FoundryIntern
     return response.owningApplicationId;
   };
 
+  readonly recordDocumentView = async (
+    docRef: DocumentRef,
+  ): Promise<RecordDocumentViewResult> => {
+    const response = await Documents.recordView(
+      this.app.config.osdkClient,
+      docRef.id,
+      {
+        preview: this.config.usePreviewApi ?? DEFAULT_USE_PREVIEW_API,
+      },
+    );
+
+    return {
+      lastViewed: response.lastViewed,
+      previousLastViewed: response.previousLastViewed,
+    };
+  };
+
   readonly createPublishedVersion = async (
     docRef: DocumentRef,
     options?: CreatePublishedVersionOptions,
@@ -675,6 +697,12 @@ export class FoundryDocumentService extends BaseYjsDocumentService<FoundryIntern
     }
     const openToken = {};
     internalDoc.dataSubscriptionOpenToken = openToken;
+
+    // Fires per open/reopen (not reconnect), so no dedupe needed. Best effort: Compass rejects the
+    // view, so log at debug and swallow rather than fail the open.
+    void this.recordDocumentView(docRef).catch((error: unknown) => {
+      this.logger.debug("Failed to record document view", error, { docId: docRef.id });
+    });
 
     this.updateDataStatus(internalDoc, docRef, {
       load: DocumentLoadStatus.LOADING,

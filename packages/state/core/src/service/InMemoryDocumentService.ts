@@ -40,6 +40,7 @@ import type {
   CreatePublishedVersionResult,
   DocumentService,
   DocumentType,
+  RecordDocumentViewResult,
   SearchDocumentsOptions,
   SearchDocumentsResult,
   UpdateDocumentMetadata,
@@ -208,6 +209,16 @@ class InMemoryDocumentService extends BaseYjsDocumentService {
     return Promise.reject(
       new Error(
         "resolveDocumentApplication is not supported by the in-memory document service",
+      ),
+    );
+  };
+
+  readonly recordDocumentView = (
+    _docRef: DocumentRef,
+  ): Promise<RecordDocumentViewResult> => {
+    return Promise.reject(
+      new Error(
+        "recordDocumentView is not supported by the in-memory document service",
       ),
     );
   };

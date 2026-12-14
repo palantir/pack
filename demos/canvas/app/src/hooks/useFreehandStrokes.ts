@@ -38,15 +38,15 @@ export function useFreehandStrokes(doc: VersionedDocRef): UseFreehandStrokesResu
           1: () => {/* FreehandStroke does not exist in v1 */},
           2: () => {/* FreehandStroke does not exist in v2 */},
           3: doc =>
-            doc.setRecord(FreehandStrokeModel, id, {
+            doc.createRecord(FreehandStrokeModel, {
               points: JSON.stringify(points),
               color,
-            }),
+            }, id),
           4: doc =>
-            doc.setRecord(FreehandStrokeModel, id, {
+            doc.createRecord(FreehandStrokeModel, {
               points: JSON.stringify(points),
               color,
-            }),
+            }, id),
         });
       });
     },

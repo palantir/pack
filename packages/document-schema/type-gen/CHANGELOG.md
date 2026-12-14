@@ -1,5 +1,77 @@
 # @palantir/pack.document-schema.type-gen
 
+## 0.37.0
+
+### Patch Changes
+
+- @palantir/pack.core@0.37.0
+- @palantir/pack.document-schema.model-types@0.37.0
+- @palantir/pack.schema@0.37.0
+
+## 0.36.0
+
+### Minor Changes
+
+- 214fed5: Add `docRef.createRecord(model, data, id?)`. It creates a record and returns its ref. PACK generates the ID unless you pass one. It rejects without writing if a record with that ID already exists or the document's data has not loaded yet. Generated SDKs get typed `createRecord` overloads for each schema version. `setRecord` is unchanged; its docs now point to `createRecord` for new records and `updateRecord` for edits.
+- bbdda7b: Generated file headers no longer include the type-gen version, so a PACK upgrade only changes generated files whose content changed. The version is now recorded once in a `generatedBy.json` file, written next to each generated SDK's sources and next to the asset files from `ir asset`.
+
+### Patch Changes
+
+- Updated dependencies [214fed5]
+  - @palantir/pack.document-schema.model-types@0.36.0
+  - @palantir/pack.core@0.36.0
+  - @palantir/pack.schema@0.36.0
+
+## 0.35.0
+
+### Minor Changes
+
+- f5c100e: Regenerate the platform SDK from api-gateway 1.1895.0, which adds the `resourceIdentifierRef` field value type (`FieldValueResourceIdentifierRef`). `state.foundry`, `state.foundry-event`, and `document-schema.type-gen` now require api-gateway 1.1895.0 or newer, and gotham-objects-gateway 2.959.0 or newer on stacks that run it.
+- bd7dfef: Add `S.ResourceIdentifierRef`, a resource reference that peering can translate across stacks. Apps read and write it as a `ResourceRid` string, like `S.ResourceRef`. The SDK stores it in Yjs as one tagged value, `{ __packRef: 1, __type: "resourceRef", __ref: "<rid>" }`, so backpack can find each reference from the update alone, without the document's schema. Existing `S.ResourceRef` fields are unchanged.
+
+### Patch Changes
+
+- Updated dependencies [f5c100e]
+- Updated dependencies [bd7dfef]
+  - @palantir/pack.core@0.35.0
+  - @palantir/pack.document-schema.model-types@0.35.0
+  - @palantir/pack.schema@0.35.0
+
+## 0.34.0
+
+### Minor Changes
+
+- 8810d4c: Use the generated platform SDK instead of npm `@osdk/foundry.pack`. PACK now generates the Pack API client itself into `@palantir/pack.core` (imported as `@palantir/pack.core/generatedPlatformSdk`), and `state.foundry`, `state.foundry-event`, and `document-schema.type-gen` use it. It is generated from api-gateway 1.1885.0, which adds union variant metadata (`variantMetadata`) and `Documents.recordView`. These packages now require api-gateway 1.1885.0 or newer, and gotham-objects-gateway 2.955.0 or newer on stacks that run it.
+- 9e646b9: Record the version each union variant was added in. When a union gains a variant in a later schema version, the IR and the schema that `ir asset`, `ir update-schema`, and `ir deploy` send include `variantMetadata` for that variant. Unions that never gained a variant are unchanged. A minor version can now add union variants; older apps read them as unknown and keep them when they save. A write that uses an added variant is tagged with at least the version that added the variant, even when the variant's record is older.
+
+  If a third-party document type was first deployed after one of its unions had already gained a variant, the server recorded that variant at the union's version. The next `ir update-schema` then fails because the variant's version changed. Run that update once with `--force-overwrite`.
+
+### Patch Changes
+
+- Updated dependencies [8810d4c]
+- Updated dependencies [8810d4c]
+- Updated dependencies [9e646b9]
+  - @palantir/pack.core@0.34.0
+  - @palantir/pack.document-schema.model-types@0.34.0
+  - @palantir/pack.schema@0.34.0
+
+## 0.33.0
+
+### Minor Changes
+
+- 5431a80: Add schema minor versions. `nextSchema(previous, { bump: "minor" })` creates the next minor version (e.g. 1.0 → 1.1), which may add fields and new models; `build()` throws for `derivedFrom`, deprecations, and adding or removing union variants. Minor-version fields are added to the existing per-major SDK types, so apps can write them as soon as documents reach that major. A required field added in a minor version gets an upgrade function keyed by that version (e.g. `v1_1`), the same as in a major version.
+
+  `type-gen` records `addedInMinorVersion` in the IR, sends `schemaMinorVersion` from `ir update-schema` and `ir asset`, and accepts versions like `2.1` for `schema ir --max-version`. `ir update-schema` and `ir asset` now use the latest entry of the chain instead of the first entry of the latest major. A third-party `ir deploy` must be at a `.0` version.
+
+- d1d5f1f: type-gen now throws a clear error when two things in the generated SDK would have the same name, for example a record `KnownFoo` next to a union `Foo`, or a model named like a name the SDK already uses, such as `Metadata` or `DocumentModel`. It also throws when a generated type would have two properties with the same name, such as a union variant record with a field named like the discriminant, and when a model name contains `_v` followed by a number, which could clash in a later schema version. The check runs in `schema ir`, in every command that reads an IR chain, and before an SDK is generated. Before, these schemas produced an SDK that failed to compile or, in some cases, exported the wrong type.
+
+### Patch Changes
+
+- Updated dependencies [78774fb]
+- Updated dependencies [5431a80]
+  - @palantir/pack.document-schema.model-types@0.33.0
+  - @palantir/pack.schema@0.33.0
+
 ## 0.32.0
 
 ### Minor Changes

@@ -1,5 +1,42 @@
 # @palantir/pack.auth
 
+## 0.37.0
+
+### Patch Changes
+
+- @palantir/pack.core@0.37.0
+
+## 0.36.0
+
+### Patch Changes
+
+- @palantir/pack.core@0.36.0
+
+## 0.35.0
+
+### Patch Changes
+
+- Updated dependencies [f5c100e]
+  - @palantir/pack.core@0.35.0
+
+## 0.34.0
+
+### Minor Changes
+
+- 8810d4c: Fix imports of package subpaths, such as `@palantir/pack.core/generatedPlatformSdk`. The `"./*"` entry in each package's `exports` pointed at `build/js/public/*.js` and `build/cjs/public/*.js`, which the build never writes. It now points at `build/esm/public/*.js` and `build/cjs/public/*.cjs`.
+
+### Patch Changes
+
+- Updated dependencies [8810d4c]
+- Updated dependencies [8810d4c]
+  - @palantir/pack.core@0.34.0
+
+## 0.33.0
+
+### Patch Changes
+
+- @palantir/pack.core@0.33.0
+
 ## 0.32.0
 
 ### Patch Changes
