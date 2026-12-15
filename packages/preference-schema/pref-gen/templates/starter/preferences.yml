@@ -1,0 +1,57 @@
+# PACK user preferences for this app. This file is a Backpack preference asset — keep it in the
+# hyphenated DSL (max-length, max-items, cross-app-preference-id). Edit it, then run
+# `pack preferences validate` and `pack preferences generate`. There are no display names here;
+# ids are the contract. See node_modules/@palantir/pack.cli/AGENTS.md for the full guide.
+app:
+  id: my-app
+categories:
+  - type: category
+    id: appearance
+    contains:
+      # A cross-app preference: defers to the platform-wide dark mode. Target ids come from the
+      # bundled cross-app list (ca-dark-mode-id, ca-time-zone-id, ca-hour-format-id).
+      - type: preference
+        id: dark-mode
+        field:
+          type: overrides
+          cross-app-preference-id: ca-dark-mode-id
+      # An on/off toggle is an enumeration (Backpack has no boolean type).
+      - type: preference
+        id: grid
+        field:
+          type: enumeration
+          enumerations: [enabled, disabled]
+      - type: preference
+        id: default-stroke-color
+        field:
+          type: text
+          max-length: 9
+      - type: preference
+        id: default-stroke-width
+        field:
+          type: number
+          min: 1
+          max: 20
+      # A list of structs. `item` wraps a single `field`; struct members are {id, field}.
+      - type: preference
+        id: shape-presets
+        field:
+          type: list
+          max-items: 5
+          item:
+            field:
+              type: struct
+              fields:
+                - id: tool
+                  field:
+                    type: text
+                    max-length: 32
+                - id: color
+                  field:
+                    type: text
+                    max-length: 9
+                - id: opacity
+                  field:
+                    type: number
+                    min: 0
+                    max: 100
