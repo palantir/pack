@@ -42,6 +42,11 @@ export function useFreehandStrokes(doc: VersionedDocRef): UseFreehandStrokesResu
               points: JSON.stringify(points),
               color,
             }, id),
+          4: doc =>
+            doc.createRecord(FreehandStrokeModel, {
+              points: JSON.stringify(points),
+              color,
+            }, id),
         });
       });
     },

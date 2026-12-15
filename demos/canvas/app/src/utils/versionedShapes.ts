@@ -14,7 +14,13 @@
  * limitations under the License.
  */
 
-import type { KnownNodeShape, NodeShape_v1, NodeShape_v2, NodeShape_v3 } from "@demo/canvas.sdk";
+import type {
+  KnownNodeShape,
+  NodeShape_v1,
+  NodeShape_v2,
+  NodeShape_v3,
+  NodeShape_v4,
+} from "@demo/canvas.sdk";
 
 export function toNodeShapeV1(shape: KnownNodeShape): NodeShape_v1 {
   const color = getShapeColor(shape);
@@ -63,6 +69,10 @@ function getShapeV2Base(shape: KnownNodeShape) {
     ...(fillColor != null ? { fillColor } : {}),
     ...(strokeColor != null ? { strokeColor } : {}),
   };
+}
+
+export function toNodeShapeV4(shape: KnownNodeShape): NodeShape_v4 {
+  return toNodeShapeV3(shape);
 }
 
 function getShapeColor(shape: KnownNodeShape): string | undefined {

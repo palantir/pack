@@ -89,6 +89,19 @@ export function useCanvasShapes(doc: VersionedDocRef): UseCanvasShapesResult {
               nodeId: id,
             }),
           ),
+        4: doc =>
+          doc.withTransaction(
+            () => {
+              void doc.createRecord(NodeShapeModel, {
+                ...v2ShapeData,
+                title: getNewShapeTitle(shapeType),
+              }, id);
+            },
+            doc.describeEdit(CanvasActivityModel, {
+              activityType: "shapeAdded",
+              nodeId: id,
+            }),
+          ),
       });
 
       const collection = doc.getRecords(NodeShapeModel);

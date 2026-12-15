@@ -1,0 +1,114 @@
+/*
+ * Copyright 2026 Palantir Technologies, Inc. All rights reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+.panel {
+  background-color: white;
+  border-right: 1px solid #e1e8ed;
+  flex-shrink: 0;
+  overflow-y: auto;
+  width: 320px;
+}
+
+.header {
+  align-items: center;
+  border-bottom: 1px solid #e1e8ed;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 8px 8px 16px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  position: relative;
+}
+
+.row {
+  align-items: center;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: grab;
+  display: flex;
+  gap: 4px;
+  min-height: 32px;
+  padding-right: 4px;
+}
+
+.hidden {
+  opacity: 0.5;
+}
+
+.dropInside {
+  background-color: rgba(45, 114, 210, 0.15);
+}
+
+.dropLine {
+  background-color: #2d72d2;
+  height: 2px;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  z-index: 1;
+}
+
+.dropLineAbove {
+  top: -1px;
+}
+
+.dropLineBelow {
+  bottom: -1px;
+}
+
+.icon {
+  color: #5f6b7c;
+  flex-shrink: 0;
+}
+
+.name {
+  color: #1c2127;
+  flex: 1;
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.select {
+  flex-shrink: 0;
+  max-width: 96px;
+}
+
+.empty {
+  color: #8a9ba8;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+}
