@@ -70,7 +70,7 @@
   "sls": {
     "dependencies": {
       "com.palantir.foundry.api:api-gateway": {
-        "minVersion": "1.1895.0",
+        "minVersion": "1.1977.0",
         "maxVersion": "1.x.x",
         "optional": false
       },

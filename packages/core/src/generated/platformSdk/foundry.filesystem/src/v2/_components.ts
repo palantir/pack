@@ -159,6 +159,7 @@ export interface CreateSpaceRequest {
   description?: string;
   deletionPolicyOrganizations: Array<_Core.OrganizationRid>;
   defaultRoleSetId?: _Core.RoleSetId;
+  resourceQueueRid?: ResourceQueueRid;
 }
 
 /**
@@ -604,6 +605,7 @@ export interface ReplaceSpaceRequest {
   displayName: ResourceDisplayName;
   description?: string;
   defaultRoleSetId?: _Core.RoleSetId;
+  resourceQueueRid?: ResourceQueueRid;
 }
 
 /**
@@ -641,6 +643,13 @@ export type ResourceDisplayName = LooselyBrandedString<"ResourceDisplayName">;
  * Log Safety: UNSAFE
  */
 export type ResourcePath = LooselyBrandedString<"ResourcePath">;
+
+/**
+ * The unique resource identifier (RID) of a Resource Queue.
+ *
+ * Log Safety: SAFE
+ */
+export type ResourceQueueRid = LooselyBrandedString<"ResourceQueueRid">;
 
 /**
  * The unique resource identifier (RID) of a resource.
@@ -809,6 +818,7 @@ export interface Space {
   path: ResourcePath;
   fileSystemId: FileSystemId;
   usageAccountRid: UsageAccountRid;
+  resourceQueueRid?: ResourceQueueRid;
   organizations: Array<_Core.OrganizationRid>;
   deletionPolicyOrganizations: Array<_Core.OrganizationRid>;
   defaultRoleSetId: _Core.RoleSetId;
