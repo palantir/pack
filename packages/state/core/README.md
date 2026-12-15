@@ -56,6 +56,23 @@ Use `parentFolder` for Compass-backed document types and `namespace` for Artifac
 types. V2 metadata cannot include the legacy `parentFolderRid` or `ontologyRid` fields. The legacy
 path remains available during migration but should not be used for new integrations.
 
+## Loading Documents
+
+`app.state.loadDocument` and `app.state.loadDocuments` load document metadata by id, for callers that
+already have the ids and don't need `searchDocuments`:
+
+```ts
+const metadata = await app.state.loadDocument(documentId);
+
+// Load several at once (up to 100) in a single request:
+const byId = await app.state.loadDocuments([firstId, secondId, thirdId]);
+const firstName = byId.get(firstId)?.name;
+```
+
+`loadDocument` rejects if the document doesn't exist or you lack view permission. `loadDocuments`
+instead omits any id that doesn't exist or isn't viewable from the returned map, so a partial result
+is normal. An empty list resolves to an empty map. Passing more than 100 ids rejects.
+
 ## Internal Notes
 
 ### Document Services

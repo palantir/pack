@@ -211,6 +211,8 @@ class PublishedVersionDocumentService extends BaseYjsDocumentService {
   // Other document-level calls always go to the app's document service, never to this one.
   readonly createDocument = rejectNotSupported("createDocument");
   readonly searchDocuments = rejectNotSupported("searchDocuments");
+  readonly loadDocument = rejectNotSupported("loadDocument");
+  readonly loadDocuments = rejectNotSupported("loadDocuments");
   readonly loadDocumentTypeByName = rejectNotSupported("loadDocumentTypeByName");
   readonly getDocumentType = rejectNotSupported("getDocumentType");
   readonly getDocumentTypeOperationalVersion = rejectNotSupported(

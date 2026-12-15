@@ -55,6 +55,8 @@ import {
   createDocRef,
   DocumentLiveStatus,
   DocumentLoadStatus,
+  MAX_LOAD_DOCUMENTS_BATCH_SIZE,
+  tooManyDocumentIdsError,
 } from "@palantir/pack.state.core";
 import { Base64 } from "js-base64";
 import { IndexeddbPersistence } from "y-indexeddb";
@@ -284,6 +286,34 @@ export class DemoDocumentService extends BaseYjsDocumentService<DemoInternalDoc>
   ): Promise<SearchDocumentsResult> => {
     await this.metadataStore.whenReady();
     return this.metadataStore.searchDocuments(documentTypeName, options);
+  };
+
+  readonly loadDocument = async (
+    documentId: DocumentId,
+  ): Promise<DocumentMetadata> => {
+    await this.metadataStore.whenReady();
+    const metadata = this.metadataStore.getDocument(documentId);
+    if (metadata == null) {
+      throw new Error(`Document not found: ${documentId}`);
+    }
+    return metadata;
+  };
+
+  readonly loadDocuments = async (
+    documentIds: readonly DocumentId[],
+  ): Promise<Map<DocumentId, DocumentMetadata>> => {
+    if (documentIds.length > MAX_LOAD_DOCUMENTS_BATCH_SIZE) {
+      throw tooManyDocumentIdsError(documentIds.length);
+    }
+    await this.metadataStore.whenReady();
+    const result = new Map<DocumentId, DocumentMetadata>();
+    for (const documentId of documentIds) {
+      const metadata = this.metadataStore.getDocument(documentId);
+      if (metadata != null) {
+        result.set(documentId, metadata);
+      }
+    }
+    return result;
   };
 
   readonly updateDocument = async (

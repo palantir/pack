@@ -200,6 +200,14 @@ export abstract class BaseYjsDocumentService<TDoc extends InternalYjsDoc = Inter
     options?: SearchDocumentsOptions,
   ) => Promise<SearchDocumentsResult>;
 
+  abstract readonly loadDocument: (
+    documentId: DocumentId,
+  ) => Promise<DocumentMetadata>;
+
+  abstract readonly loadDocuments: (
+    documentIds: readonly DocumentId[],
+  ) => Promise<Map<DocumentId, DocumentMetadata>>;
+
   abstract readonly updateDocument: (
     docRef: DocumentRef,
     metadata: UpdateDocumentMetadata,
