@@ -89,6 +89,7 @@ const WIRE_DOCUMENT_WITH_SECURITY: WireDocumentWithOperationalVersion = {
   updatedBy: "user-2",
   updatedTime: "2025-01-02T00:00:00Z",
   operations: ["VIEW", "EDIT", "OWN", "DELETE"],
+  indexedFields: {},
   security: {
     mandatory: {
       classification: ["SECRET"],

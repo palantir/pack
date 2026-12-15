@@ -112,6 +112,36 @@ export function get(
   return $foundryPlatformFetch($ctx, _get, ...args);
 }
 
+const _getBatch: $FoundryPlatformMethod<
+  (
+    $body: Array<_Pack.GetDocumentsBatchRequestElement>,
+    $queryParams?: { preview?: _Core.PreviewMode | undefined },
+  ) => Promise<_Pack.GetDocumentsBatchResponse>
+> = [1, "/v2/pack/documents/getBatch", 3];
+
+/**
+ * Gets multiple Documents in a single request. Provide an array of objects, each containing a `documentId`.
+ * Returns a response with a `data` map keyed by Document RID. Documents that do not exist or that the
+ * requesting user does not have permission to view are omitted from `data`.
+ *
+ * The maximum batch size for this endpoint is 100.
+ *
+ *
+ * @alpha
+ *
+ * Required Scopes: [api:pack-read]
+ * URL: /v2/pack/documents/getBatch
+ */
+export function getBatch(
+  $ctx: $Client | $ClientContext | $OldClient | $OldClientContext,
+  ...args: [
+    $body: Array<_Pack.GetDocumentsBatchRequestElement>,
+    $queryParams?: { preview?: _Core.PreviewMode | undefined },
+  ]
+): Promise<_Pack.GetDocumentsBatchResponse> {
+  return $foundryPlatformFetch($ctx, _getBatch, ...args);
+}
+
 const _search: $FoundryPlatformMethod<
   (
     $body: _Pack.SearchDocumentsRequest,
@@ -238,7 +268,8 @@ const _contents: $FoundryPlatformMethod<
 > = [1, "/v2/pack/documents/{0}/contents", 3];
 
 /**
- * Returns a page of a PACK Document's edit history, newest event first, paging backwards by revision.
+ * Deprecated: use `getDocumentContent` instead, which streams a Document's current content as a binary Yjs
+ * update. Returns a page of a PACK Document's edit history, newest event first, paging backwards by revision.
  *
  *
  * @alpha
@@ -255,6 +286,35 @@ export function contents(
   ]
 ): Promise<_Pack.DocumentContentsPage> {
   return $foundryPlatformFetch($ctx, _contents, ...args);
+}
+
+const _content: $FoundryPlatformMethod<
+  (
+    documentId: _Pack.DocumentRid,
+
+    $queryParams?: { preview?: _Core.PreviewMode | undefined },
+  ) => Promise<Response>
+> = [0, "/v2/pack/documents/{0}/content", 2, , "application/octet-stream"];
+
+/**
+ * Streams a PACK Document's current content as a merged binary Yjs update, with no metadata and no schema
+ * decoration. Requires view permissions on the document.
+ *
+ *
+ * @alpha
+ *
+ * Required Scopes: [api:pack-read]
+ * URL: /v2/pack/documents/{documentId}/content
+ */
+export function content(
+  $ctx: $Client | $ClientContext | $OldClient | $OldClientContext,
+  ...args: [
+    documentId: _Pack.DocumentRid,
+
+    $queryParams?: { preview?: _Core.PreviewMode | undefined },
+  ]
+): Promise<Response> {
+  return $foundryPlatformFetch($ctx, _content, ...args);
 }
 
 const _createChild: $FoundryPlatformMethod<

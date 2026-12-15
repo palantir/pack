@@ -94,6 +94,7 @@ function makeWireDocument(overrides: Partial<WireDocument> = {}): WireDocument {
     updatedBy: "user-2",
     updatedTime: "2026-01-02T00:00:00Z",
     operations: [],
+    indexedFields: {},
     ...overrides,
   };
 }

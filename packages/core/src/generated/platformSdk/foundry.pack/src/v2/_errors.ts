@@ -346,6 +346,23 @@ export interface DocumentTypeNotFound {
 }
 
 /**  
+   * A search filter references a field that is not indexed on the document type. Only fields marked indexed in the
+schema can be filtered on.
+   * 
+   * Log Safety: UNSAFE
+   */
+export interface FieldNotIndexed {
+  errorCode: "INVALID_ARGUMENT";
+  errorName: "FieldNotIndexed";
+  errorDescription: "A search filter references a field that is not indexed on the document type. Only fields marked indexed in the schema can be filtered on.";
+  errorInstanceId: string;
+  parameters: {
+    field: unknown;
+    documentTypeName: unknown;
+  };
+}
+
+/**  
    * First-party Document Types cannot be loaded using loadByNameV2. Use loadV2 with a name Document Type
 Reference instead.
    * 
@@ -358,6 +375,21 @@ export interface FirstPartyDocumentTypeLoadByNameNotSupported {
   errorInstanceId: string;
   parameters: {
     documentTypeName: unknown;
+  };
+}
+
+/**
+ * Could not content the Document.
+ *
+ * Log Safety: SAFE
+ */
+export interface GetDocumentContentPermissionDenied {
+  errorCode: "PERMISSION_DENIED";
+  errorName: "GetDocumentContentPermissionDenied";
+  errorDescription: "Could not content the Document.";
+  errorInstanceId: string;
+  parameters: {
+    documentId: unknown;
   };
 }
 
@@ -463,6 +495,23 @@ export interface InvalidDocumentName {
   parameters: {};
 }
 
+/**  
+   * The provided Document Type minor version is invalid. The minor version must be between 0 and 999999
+inclusive.
+   * 
+   * Log Safety: UNSAFE
+   */
+export interface InvalidDocumentTypeMinorVersion {
+  errorCode: "INVALID_ARGUMENT";
+  errorName: "InvalidDocumentTypeMinorVersion";
+  errorDescription: "The provided Document Type minor version is invalid. The minor version must be between 0 and 999999 inclusive.";
+  errorInstanceId: string;
+  parameters: {
+    documentTypeName: unknown;
+    schemaMinorVersion: unknown;
+  };
+}
+
 /**
  * The provided Document Type Version is invalid. The version must be a positive integer.
  *
@@ -476,6 +525,22 @@ export interface InvalidDocumentTypeVersion {
   parameters: {
     documentTypeName: unknown;
     version: unknown;
+  };
+}
+
+/**  
+   * The indexed-field search filter is malformed, for example an empty and/or/in list or nesting beyond the
+allowed depth.
+   * 
+   * Log Safety: UNSAFE
+   */
+export interface InvalidIndexedFieldFilter {
+  errorCode: "INVALID_ARGUMENT";
+  errorName: "InvalidIndexedFieldFilter";
+  errorDescription: "The indexed-field search filter is malformed, for example an empty and/or/in list or nesting beyond the allowed depth.";
+  errorInstanceId: string;
+  parameters: {
+    reason: unknown;
   };
 }
 

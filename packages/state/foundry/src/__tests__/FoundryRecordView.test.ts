@@ -82,6 +82,7 @@ const mockDocument: Document = {
   updatedBy: "user-1",
   updatedTime: "2025-01-01T00:00:00Z",
   operations: ["VIEW", "EDIT", "OWN", "DELETE"],
+  indexedFields: {},
   security: {
     mandatory: { classification: [], markings: [] },
     discretionary: { owners: [], editors: [], viewers: [] },
