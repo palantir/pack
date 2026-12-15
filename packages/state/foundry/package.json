@@ -75,7 +75,7 @@
         "optional": false
       },
       "com.palantir.gotham:gotham-objects-gateway": {
-        "minVersion": "2.959.0",
+        "minVersion": "2.1001.0",
         "maxVersion": "2.x.x",
         "optional": true
       }
