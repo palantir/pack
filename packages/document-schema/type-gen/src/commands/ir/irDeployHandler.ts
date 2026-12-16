@@ -82,16 +82,14 @@ export async function irDeployHandler(options: DeployOptions): Promise<void> {
         owningApplicationId,
       );
     } else {
-      if (latestMinorVersion > 0) {
-        throw new CommanderError(
-          1,
-          "EINVAL",
-          `The first deploy must be a .0 version, but the IR is at ${latestVersion}.${latestMinorVersion}.`
-            + ` Build the IR with \`type-gen schema ir --max-version ${latestVersion}\`, deploy it,`
-            + ` then apply the minor version with \`type-gen ir update-schema\`.`,
-        );
-      }
-      await deployThirdParty(options, ir.name, convertIrToWireSchema(ir), fileSystemType);
+      await deployThirdParty(
+        options,
+        ir.name,
+        convertIrToWireSchema(ir),
+        fileSystemType,
+        latestVersion,
+        latestMinorVersion,
+      );
     }
   } catch (error) {
     if (error instanceof CommanderError) {
@@ -109,6 +107,8 @@ async function deployThirdParty(
   name: string,
   schema: DocumentTypeSchema,
   fileSystemType: FileSystemType,
+  version: number,
+  minorVersion: number,
 ): Promise<void> {
   if (options.parentFolder == null) {
     throw new CommanderError(
@@ -125,6 +125,8 @@ async function deployThirdParty(
     parentFolderRid: options.parentFolder,
     schema,
     fileSystemType,
+    version,
+    ...(minorVersion > 0 ? { schemaMinorVersion: minorVersion } : {}),
   };
 
   consola.info("Creating document type with schema", request);
