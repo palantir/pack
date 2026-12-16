@@ -30,10 +30,22 @@ const getPendingCount = () => demoSyncDelay.pendingCount;
 export const SyncDelayControl = memo(function SyncDelayControl() {
   const delayMs = useSyncExternalStore(subscribe, getDelayMs);
   const pendingCount = useSyncExternalStore(subscribe, getPendingCount);
+  // Remembers the slider position while the delay is off. Kept here because the popover
+  // content unmounts when the popover closes.
+  const [delayS, setDelayS] = useState(delayMs > 0 ? delayMs / 1000 : DEFAULT_DELAY_S);
   const isDelayed = delayMs > 0;
 
   return (
-    <Popover content={<SyncDelaySettings delayMs={delayMs} pendingCount={pendingCount} />}>
+    <Popover
+      content={
+        <SyncDelaySettings
+          delayMs={delayMs}
+          delayS={delayS}
+          pendingCount={pendingCount}
+          setDelayS={setDelayS}
+        />
+      }
+    >
       <Button
         icon="time"
         intent={isDelayed ? "warning" : "none"}
@@ -52,13 +64,15 @@ export const SyncDelayControl = memo(function SyncDelayControl() {
 
 function SyncDelaySettings({
   delayMs,
+  delayS,
   pendingCount,
+  setDelayS,
 }: {
   readonly delayMs: number;
+  readonly delayS: number;
   readonly pendingCount: number;
+  readonly setDelayS: (delayS: number) => void;
 }) {
-  // Remembers the slider position while the delay is off.
-  const [delayS, setDelayS] = useState(delayMs > 0 ? delayMs / 1000 : DEFAULT_DELAY_S);
   const isDelayed = delayMs > 0;
 
   const handleDelayChange = (value: number) => {

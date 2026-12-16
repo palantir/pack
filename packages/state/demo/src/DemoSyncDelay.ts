@@ -31,6 +31,10 @@ interface PendingSend {
  * While a delay is set, other tabs receive this tab's document edits (and their activity
  * events) `delayMs` after they are made, in the order they were made. The delay is per tab:
  * it is kept in sessionStorage, so it survives reloads but not new tabs.
+ *
+ * Only live sync between open tabs is delayed. Edits are still saved straight away to the
+ * IndexedDB database that every tab shares, so a tab that opens while edits are waiting, or
+ * that compacts its stored updates (after about 500 of them), picks those edits up early.
  */
 export class DemoSyncDelay {
   private delay: number;

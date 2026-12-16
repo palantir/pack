@@ -117,6 +117,9 @@ export class DemoDocumentService extends BaseYjsDocumentService<DemoInternalDoc>
     this.dbPrefix = options.dbPrefix ?? "pack-demo";
     this.metadataStore = new MetadataStore(this.dbPrefix);
     this.syncDelay = options.syncDelay ?? demoSyncDelay;
+    // Closing or reloading a tab doesn't close its data subscriptions, so send waiting edits
+    // while the page can still post to other tabs.
+    globalThis.addEventListener?.("pagehide", () => this.syncDelay.flush());
   }
 
   private static readonly SCHEMA_VERSION_KEY_PREFIX = "pack-demo-schema-version:";
@@ -187,7 +190,9 @@ export class DemoDocumentService extends BaseYjsDocumentService<DemoInternalDoc>
     internalDoc.channel = channel;
 
     const updateHandler = (update: Uint8Array, origin: unknown) => {
-      if (origin === "remote") return;
+      // Edits loaded from IndexedDB were sent by the tab that made them, and every tab reads the
+      // shared database itself. Passing them on would send other tabs' delayed edits early.
+      if (origin === "remote" || origin === internalDoc.provider) return;
 
       let activity: { event: ActivityEvent; presenceManager: PresenceManager } | undefined;
       if (isEditDescription(origin)) {

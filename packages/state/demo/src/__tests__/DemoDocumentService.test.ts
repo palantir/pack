@@ -425,7 +425,7 @@ describe("DemoDocumentService", () => {
   });
 
   it("should hold edits for other tabs until the sync delay has passed", async () => {
-    const syncDelay = new DemoSyncDelay(undefined);
+    const syncDelay = new DemoSyncDelay({ getItem: () => null, setItem: () => {} });
     const stateModule = getStateModule(createTestApp({}, { syncDelay }));
     const schema = createSchemaWithRecords();
     const docRef = await stateModule.createDocument({
@@ -453,6 +453,20 @@ describe("DemoDocumentService", () => {
       syncDelay.flush();
 
       expect(sentUpdates().length).toBeGreaterThan(0);
+      expect(syncDelay.pendingCount).toBe(0);
+
+      await stateModule.setCollectionRecord(docRef.getRecords(schema.User), "user2" as RecordId, {
+        age: 31,
+        email: "hidden@example.com",
+        id: "user2",
+        name: "Hidden User",
+      });
+      const sentBeforePageHide = sentUpdates().length;
+      expect(syncDelay.pendingCount).toBeGreaterThan(0);
+
+      globalThis.dispatchEvent(new Event("pagehide"));
+
+      expect(sentUpdates().length).toBeGreaterThan(sentBeforePageHide);
       expect(syncDelay.pendingCount).toBe(0);
     } finally {
       postMessage.mockRestore();
