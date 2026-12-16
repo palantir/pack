@@ -240,4 +240,23 @@ describe("irDeployHandler — third-party (regression: unaffected by the swap)",
     expect(osdkCreateMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("creates the type at the IR's latest version, including the minor version", async () => {
+    vi.mocked(readFileSync).mockReturnValue(JSON.stringify({
+      latestVersion: 1,
+      chain: [
+        { version: 1, ir: MIN_IR },
+        { version: 1, minorVersion: 5, ir: MIN_IR },
+      ],
+    }));
+
+    await irDeployHandler({
+      ir: "ir.json",
+      baseUrl: "https://stack.example.com",
+      auth: "test-token",
+      parentFolder: "ri.compass.main.folder.abc",
+    });
+
+    expect(osdkCreateMock.mock.calls[0]![1]).toMatchObject({ version: 1, schemaMinorVersion: 5 });
+  });
 });
