@@ -219,8 +219,8 @@ export interface DocumentService {
 
   /**
    * Loads metadata for many documents in one request. Ids that don't exist or that the current user
-   * can't view are omitted from the result. An empty list resolves to an empty map. More than 100
-   * ids rejects.
+   * can't view are omitted from the result; a malformed id (not a valid RID) rejects the whole
+   * request. An empty list resolves to an empty map. More than 100 ids rejects.
    */
   readonly loadDocuments: (
     documentIds: readonly DocumentId[],

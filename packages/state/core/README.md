@@ -70,8 +70,9 @@ const firstName = byId.get(firstId)?.name;
 ```
 
 `loadDocument` rejects if the document doesn't exist or you lack view permission. `loadDocuments`
-instead omits any id that doesn't exist or isn't viewable from the returned map, so a partial result
-is normal. An empty list resolves to an empty map. Passing more than 100 ids rejects.
+omits any id that doesn't exist or isn't viewable from the returned map, so a partial result is
+normal, but a malformed id (not a valid RID) rejects the whole call. An empty list resolves to an
+empty map, and passing more than 100 ids rejects.
 
 ## Internal Notes
 
