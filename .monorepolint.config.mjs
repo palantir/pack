@@ -31,6 +31,7 @@ const REPOSITORY_URL = "https://github.com/palantir/pack.git";
  * @property {boolean} [isBuildTools]
  * @property {boolean} [isDocs]
  * @property {boolean} [hasSdkgenTemplates]
+ * @property {boolean} [hasDocs]
  * @property {boolean} [isPrivate]
  * @property {boolean} [isDemo]
  * @property {boolean} [isDemoSchema]
@@ -432,7 +433,12 @@ const archetypeConfig = archetypes(
                     default: "./build/esm/index.js",
                   },
                 },
-                files: rules.hasSdkgenTemplates ? ["bin", "build", "templates"] : ["bin", "build"],
+                files: [
+                  "bin",
+                  "build",
+                  ...(rules.hasSdkgenTemplates ? ["templates"] : []),
+                  ...(rules.hasDocs ? ["docs", "AGENTS.md"] : []),
+                ],
                 main: "./build/esm/index.js",
                 types: "./build/types/index.d.ts",
               }
@@ -488,6 +494,7 @@ const packages = {
   "@palantir/pack.codegen.core": { isCli: true },
 
   // CLI packages
+  "@palantir/pack.cli": { isCli: true, hasDocs: true },
   "@palantir/pack.create-app": { isCli: true, hasSdkgenTemplates: true },
   "@palantir/pack.document-schema.type-gen": { isCli: true },
   "@palantir/pack.sdkgen": { isCli: true, hasSdkgenTemplates: true },
