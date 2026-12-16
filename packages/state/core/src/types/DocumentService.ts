@@ -56,6 +56,14 @@ export const DocumentLiveStatus = {
 } as const;
 export type DocumentLiveStatus = typeof DocumentLiveStatus[keyof typeof DocumentLiveStatus];
 
+export const MAX_LOAD_DOCUMENTS_BATCH_SIZE = 100;
+
+export function tooManyDocumentIdsError(count: number): Error {
+  return new Error(
+    `loadDocuments accepts at most ${MAX_LOAD_DOCUMENTS_BATCH_SIZE} document ids, but received ${count}.`,
+  );
+}
+
 export type DocumentSyncStatus = {
   readonly error?: ChannelError;
   readonly invalidRecordCount?: number;
@@ -203,6 +211,20 @@ export interface DocumentService {
     schema: T,
     options?: SearchDocumentsOptions,
   ) => Promise<SearchDocumentsResult>;
+
+  /** Rejects if the document does not exist or the current user lacks view permission. */
+  readonly loadDocument: (
+    documentId: DocumentId,
+  ) => Promise<DocumentMetadata>;
+
+  /**
+   * Loads metadata for many documents in one request. Ids that don't exist or that the current user
+   * can't view are omitted from the result; a malformed id (not a valid RID) rejects the whole
+   * request. An empty list resolves to an empty map. More than 100 ids rejects.
+   */
+  readonly loadDocuments: (
+    documentIds: readonly DocumentId[],
+  ) => Promise<Map<DocumentId, DocumentMetadata>>;
 
   readonly updateDocument: (
     docRef: DocumentRef,

@@ -74,7 +74,9 @@ import {
   createDocumentServiceConfig,
   DocumentLiveStatus,
   DocumentLoadStatus,
+  MAX_LOAD_DOCUMENTS_BATCH_SIZE,
   openPublishedVersionDocRef,
+  tooManyDocumentIdsError,
 } from "@palantir/pack.state.core";
 import type {
   FoundryEventService,
@@ -272,6 +274,41 @@ export class FoundryDocumentService extends BaseYjsDocumentService<FoundryIntern
       })),
       nextPageToken: searchResponse.nextPageToken,
     };
+  };
+
+  readonly loadDocument = async (
+    documentId: DocumentId,
+  ): Promise<DocumentMetadata> => {
+    const document = await Documents.get(this.app.config.osdkClient, documentId, {
+      preview: this.config.usePreviewApi ?? DEFAULT_USE_PREVIEW_API,
+    });
+    return getLocalDocumentMetadata(document);
+  };
+
+  readonly loadDocuments = async (
+    documentIds: readonly DocumentId[],
+  ): Promise<Map<DocumentId, DocumentMetadata>> => {
+    if (documentIds.length > MAX_LOAD_DOCUMENTS_BATCH_SIZE) {
+      throw tooManyDocumentIdsError(documentIds.length);
+    }
+    if (documentIds.length === 0) {
+      return new Map<DocumentId, DocumentMetadata>();
+    }
+    const response = await Documents.getBatch(
+      this.app.config.osdkClient,
+      documentIds.map(documentId => ({ documentId })),
+      {
+        preview: this.config.usePreviewApi ?? DEFAULT_USE_PREVIEW_API,
+      },
+    );
+    return new Map(
+      Object.entries(response.data).map(
+        ([id, document]): [DocumentId, DocumentMetadata] => [
+          id as DocumentId,
+          getLocalDocumentMetadata(document),
+        ],
+      ),
+    );
   };
 
   readonly updateDocument = async (

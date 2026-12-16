@@ -99,6 +99,14 @@ export interface StateModule {
     options?: SearchDocumentsOptions,
   ) => Promise<SearchDocumentsResult>;
 
+  readonly loadDocument: (
+    documentId: DocumentId,
+  ) => Promise<DocumentMetadata>;
+
+  readonly loadDocuments: (
+    documentIds: readonly DocumentId[],
+  ) => Promise<Map<DocumentId, DocumentMetadata>>;
+
   /** Rejects for a published version doc ref, which is read-only. Use the live draft ref. */
   readonly updateDocument: (
     docRef: DocumentRef,
@@ -365,6 +373,18 @@ export class StateModuleImpl implements StateModule {
     options?: SearchDocumentsOptions,
   ): Promise<SearchDocumentsResult> {
     return this.documentService.searchDocuments(documentTypeName, schema, options);
+  }
+
+  async loadDocument(
+    documentId: DocumentId,
+  ): Promise<DocumentMetadata> {
+    return this.documentService.loadDocument(documentId);
+  }
+
+  async loadDocuments(
+    documentIds: readonly DocumentId[],
+  ): Promise<Map<DocumentId, DocumentMetadata>> {
+    return this.documentService.loadDocuments(documentIds);
   }
 
   async updateDocument(

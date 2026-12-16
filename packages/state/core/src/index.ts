@@ -47,7 +47,12 @@ export type {
   CreateDocumentParent,
 } from "./types/CreateDocumentMetadata.js";
 export { createDocRef, invalidDocRef, isValidDocRef } from "./types/DocumentRefImpl.js";
-export { DocumentLiveStatus, DocumentLoadStatus } from "./types/DocumentService.js";
+export {
+  DocumentLiveStatus,
+  DocumentLoadStatus,
+  MAX_LOAD_DOCUMENTS_BATCH_SIZE,
+  tooManyDocumentIdsError,
+} from "./types/DocumentService.js";
 export type {
   CreatePublishedVersionOptions,
   CreatePublishedVersionResult,

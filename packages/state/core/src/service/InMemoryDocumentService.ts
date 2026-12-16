@@ -45,7 +45,11 @@ import type {
   SearchDocumentsResult,
   UpdateDocumentMetadata,
 } from "../types/DocumentService.js";
-import { DocumentLoadStatus } from "../types/DocumentService.js";
+import {
+  DocumentLoadStatus,
+  MAX_LOAD_DOCUMENTS_BATCH_SIZE,
+  tooManyDocumentIdsError,
+} from "../types/DocumentService.js";
 import type { InternalYjsDoc } from "./BaseYjsDocumentService.js";
 import { BaseYjsDocumentService } from "./BaseYjsDocumentService.js";
 
@@ -143,6 +147,32 @@ class InMemoryDocumentService extends BaseYjsDocumentService {
 
     // In-memory service doesn't support pagination
     return Promise.resolve({ data: results, nextPageToken: undefined });
+  };
+
+  readonly loadDocument = (
+    documentId: DocumentId,
+  ): Promise<DocumentMetadata> => {
+    const internalDoc = this.documents.get(documentId);
+    if (internalDoc?.metadata == null) {
+      return Promise.reject(new Error(`Document not found: ${documentId}`));
+    }
+    return Promise.resolve(internalDoc.metadata);
+  };
+
+  readonly loadDocuments = (
+    documentIds: readonly DocumentId[],
+  ): Promise<Map<DocumentId, DocumentMetadata>> => {
+    if (documentIds.length > MAX_LOAD_DOCUMENTS_BATCH_SIZE) {
+      return Promise.reject(tooManyDocumentIdsError(documentIds.length));
+    }
+    const result = new Map<DocumentId, DocumentMetadata>();
+    for (const documentId of documentIds) {
+      const internalDoc = this.documents.get(documentId);
+      if (internalDoc?.metadata != null) {
+        result.set(documentId, internalDoc.metadata);
+      }
+    }
+    return Promise.resolve(result);
   };
 
   readonly updateDocument = (
