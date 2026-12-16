@@ -101,6 +101,14 @@ describe("FoundryDocumentService document loading", () => {
     expect(result.has(ID_B)).toBe(false);
   });
 
+  it("rejects the whole batch when the backend rejects a malformed id, rather than omitting it", async () => {
+    vi.mocked(Documents.getBatch).mockRejectedValue(new Error("INVALID_ARGUMENT"));
+
+    await expect(
+      newService().loadDocuments([ID_A, "not-a-rid" as DocumentId]),
+    ).rejects.toThrow("INVALID_ARGUMENT");
+  });
+
   it("returns an empty map for an empty list without calling the backend", async () => {
     const result = await newService().loadDocuments([]);
 
