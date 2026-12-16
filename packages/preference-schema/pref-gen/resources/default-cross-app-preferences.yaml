@@ -1,0 +1,24 @@
+# Snapshot of PACK's default-cross-app-preferences.yaml, bundled so `pack preferences validate`
+# can resolve `overrides` fields offline. PACK is the source of truth; refresh this file when
+# PACK adds or changes cross-app preferences. Cross-app assets have no `app:` block.
+categories:
+  - type: category
+    id: ca-date-time-category-id
+    contains:
+      - type: preference
+        id: ca-time-zone-id
+        field:
+          type: timezone
+      - type: preference
+        id: ca-hour-format-id
+        field:
+          type: enumeration
+          enumerations: ["12-hour", "24-hour"]
+  - type: category
+    id: ca-appearance-category-id
+    contains:
+      - type: preference
+        id: ca-dark-mode-id
+        field:
+          type: enumeration
+          enumerations: ["light", "dark", "system"]
