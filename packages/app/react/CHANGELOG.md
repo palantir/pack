@@ -1,5 +1,12 @@
 # @palantir/pack.app.react
 
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [08f4f19]
+  - @palantir/pack.core@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes

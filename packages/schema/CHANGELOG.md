@@ -1,5 +1,11 @@
 # @palantir/pack.schema
 
+## 0.38.0
+
+### Minor Changes
+
+- c753d5f: Remove the `S.ResourceRef` field type, which stored a bare RID string, and the `resourceRef` IR field type. Use `S.ResourceIdentifierRef`. It also holds a RID string, but the SDK stores it as a tagged ref so peering can translate it.
+
 ## 0.37.0
 
 ## 0.36.0

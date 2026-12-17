@@ -1,5 +1,22 @@
 # @palantir/pack.state.demo
 
+## 0.38.0
+
+### Minor Changes
+
+- 0735e9d: Add a per-tab sync delay to the demo document service for testing concurrent edits. `demoSyncDelay.setDelayMs(ms)` holds this tab's document edits and activity events for `ms` before other tabs receive them, in order; `flush()` sends them at once. Waiting edits are also sent when the tab is closed or reloaded. Only live sync between open tabs is delayed: edits are still saved to the IndexedDB database all tabs share, so a tab that opens or compacts its stored updates can see them early.
+- 0eefbca: Add `recordDocumentView` to the document service and state module. It records that the current user just viewed a document, updating their per-user last-view time, and returns the new and previous view times. It is backed by the Backpack `recordView` endpoint. Only artifact-backed documents track per-user views, so a Compass-backed document rejects with `RecordViewNotSupportedForFileSystem`.
+
+### Patch Changes
+
+- Updated dependencies [1ff7fe3]
+- Updated dependencies [08f4f19]
+- Updated dependencies [0eefbca]
+- Updated dependencies [266112a]
+  - @palantir/pack.state.core@0.38.0
+  - @palantir/pack.core@0.38.0
+  - @palantir/pack.document-schema.model-types@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes

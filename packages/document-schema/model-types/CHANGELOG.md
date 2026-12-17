@@ -1,5 +1,16 @@
 # @palantir/pack.document-schema.model-types
 
+## 0.38.0
+
+### Minor Changes
+
+- 266112a: Store `DocRef`, `UserRef`, and `ObjectRef` field values as tagged refs, like `S.ResourceIdentifierRef`, so peering can translate them. Apps still read and write the id string. The SDK now saves `{ __packRef: 1, __type: "docRef" | "userRef" | "objectRef", __ref: "<id>" }` instead of the bare string. An `ObjectRef` value must be an object RID.
+
+### Patch Changes
+
+- Updated dependencies [08f4f19]
+  - @palantir/pack.core@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes

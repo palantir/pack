@@ -1,5 +1,18 @@
 # @palantir/pack.state.react
 
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [1ff7fe3]
+- Updated dependencies [08f4f19]
+- Updated dependencies [0eefbca]
+- Updated dependencies [266112a]
+  - @palantir/pack.state.core@0.38.0
+  - @palantir/pack.core@0.38.0
+  - @palantir/pack.document-schema.model-types@0.38.0
+  - @palantir/pack.auth@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes

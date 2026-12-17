@@ -1,5 +1,20 @@
 # @palantir/pack.state.core
 
+## 0.38.0
+
+### Minor Changes
+
+- 1ff7fe3: Add `loadDocument` and `loadDocuments` to `app.state` for loading document metadata by id. `loadDocument(documentId)` returns a single document's metadata and rejects if it doesn't exist or isn't viewable. `loadDocuments(documentIds)` loads up to 100 documents in one request, returning a map keyed by document id with unknown or non-viewable ids omitted.
+- 0eefbca: Add `recordDocumentView` to the document service and state module. It records that the current user just viewed a document, updating their per-user last-view time, and returns the new and previous view times. It is backed by the Backpack `recordView` endpoint. Only artifact-backed documents track per-user views, so a Compass-backed document rejects with `RecordViewNotSupportedForFileSystem`.
+- 266112a: Store `DocRef`, `UserRef`, and `ObjectRef` field values as tagged refs, like `S.ResourceIdentifierRef`, so peering can translate them. Apps still read and write the id string. The SDK now saves `{ __packRef: 1, __type: "docRef" | "userRef" | "objectRef", __ref: "<id>" }` instead of the bare string. An `ObjectRef` value must be an object RID.
+
+### Patch Changes
+
+- Updated dependencies [08f4f19]
+- Updated dependencies [266112a]
+  - @palantir/pack.core@0.38.0
+  - @palantir/pack.document-schema.model-types@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes
