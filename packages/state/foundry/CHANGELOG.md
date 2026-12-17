@@ -1,5 +1,25 @@
 # @palantir/pack.state.foundry
 
+## 0.38.0
+
+### Minor Changes
+
+- 08f4f19: Regenerate the platform SDK from api-gateway 1.1977.0, which adds indexed fields and document search filters, `Documents.getBatch`, document content download, the `orderedSet` field type, and optional schema versions when creating a document type. `state.foundry`, `state.foundry-event`, and `document-schema.type-gen` now require api-gateway 1.1977.0 or newer, and gotham-objects-gateway 2.1001.0 or newer on stacks that run it.
+- 0eefbca: Add `recordDocumentView` to the document service and state module. It records that the current user just viewed a document, updating their per-user last-view time, and returns the new and previous view times. It is backed by the Backpack `recordView` endpoint. Only artifact-backed documents track per-user views, so a Compass-backed document rejects with `RecordViewNotSupportedForFileSystem`.
+- 60233ca: Record a view automatically the first time a client opens a document, updating the user's last-view time for Recent-style sorting. It records once per open (a reconnect or rerender doesn't re-record, reopening does) and is best-effort, so a document whose backend doesn't track per-user views (Compass-backed) silently no-ops.
+
+### Patch Changes
+
+- Updated dependencies [1ff7fe3]
+- Updated dependencies [08f4f19]
+- Updated dependencies [0eefbca]
+- Updated dependencies [266112a]
+  - @palantir/pack.state.core@0.38.0
+  - @palantir/pack.core@0.38.0
+  - @palantir/pack.state.foundry-event@0.38.0
+  - @palantir/pack.document-schema.model-types@0.38.0
+  - @palantir/pack.auth@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes
