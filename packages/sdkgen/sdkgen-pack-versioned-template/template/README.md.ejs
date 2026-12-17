@@ -32,6 +32,40 @@ version:
 
 It should be depended on as a package in your project, but not modified
 directly so it can be regenerated cleanly.
+<% if (answers.preferencesAppRid) { -%>
+
+### Preferences
+
+`src/preferences/` is generated from the Backpack preference schema of the
+third-party app named by `preferencesAppRid` in the sdkgen config, and is
+exported as `preferences`:
+
+- `values.ts` — a value type per preference
+- `preferences.ts` — typed descriptors (`prefs.*`) with id, levels, mode, field and default,
+  plus `PREFERENCE_CATEGORIES`
+- `client.ts` — `createPreferencesClient(transport)` with `get`/`getAll`/`setUserOverride`/
+  `clearUserOverride` and per-preference `getX`/`setX`/`clearX` methods
+- `guards.ts` — an `isXValue(value): value is XValue` type guard per preference, which also
+  checks constraints types can't express (text max-length, number bounds, list max-items)
+- `_runtime.ts` — the wire codec, `isValueOf(pref, value)` and the `PreferencesTransport` interface
+
+Setters only accept the preference's value type, and reject out-of-schema values before
+calling the transport:
+
+```typescript
+import { preferences } from "<%= projectName %>";
+
+const client = preferences.createPreferencesClient(transport);
+const timeZone = await client.getTimeZone(); // string
+await client.setTimeZone("Europe/London");
+await client.setTimeZone(42); // type error: a timezone preference takes a string
+
+declare const input: unknown; // e.g. from a form or local storage
+if (preferences.isZoomLevelValue(input)) {
+  await client.setZoomLevel(input); // narrowed to number, within min/max
+}
+```
+<% } -%>
 
 ## Development
 
