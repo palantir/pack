@@ -62,7 +62,6 @@ import type {
   CreatePublishedVersionResult,
   DocumentService,
   DocumentType,
-  FileSystemType,
   InternalYjsDoc,
   RecordDocumentViewResult,
   SearchDocumentsOptions,
@@ -74,6 +73,7 @@ import {
   createDocumentServiceConfig,
   DocumentLiveStatus,
   DocumentLoadStatus,
+  FileSystemType,
   MAX_LOAD_DOCUMENTS_BATCH_SIZE,
   openPublishedVersionDocRef,
   tooManyDocumentIdsError,
@@ -735,12 +735,6 @@ export class FoundryDocumentService extends BaseYjsDocumentService<FoundryIntern
     const openToken = {};
     internalDoc.dataSubscriptionOpenToken = openToken;
 
-    // Fires per open/reopen (not reconnect), so no dedupe needed. Best effort: Compass rejects the
-    // view, so log at debug and swallow rather than fail the open.
-    void this.recordDocumentView(docRef).catch((error: unknown) => {
-      this.logger.debug("Failed to record document view", error, { docId: docRef.id });
-    });
-
     this.updateDataStatus(internalDoc, docRef, {
       load: DocumentLoadStatus.LOADING,
     });
@@ -750,6 +744,27 @@ export class FoundryDocumentService extends BaseYjsDocumentService<FoundryIntern
       });
     }
     this.ensureMetadataLoaded(internalDoc, docRef);
+
+    // Fires per open/reopen (not reconnect), so no dedupe needed. Best effort: only artifact-backed
+    // documents support recordView. Compass is a known no-op, so skip it silently; log anything else.
+    void (async () => {
+      await this.waitForMetadataLoad(docRef);
+      const metadata = this.documents.get(docRef.id)?.metadata;
+      const fileSystemType = metadata == null
+        ? undefined
+        : (await this.loadDocumentTypeByName(metadata.documentTypeName, metadata.ontologyRid))
+          .fileSystemType;
+      if (fileSystemType === FileSystemType.ARTIFACTS) {
+        await this.recordDocumentView(docRef);
+      } else if (fileSystemType !== FileSystemType.COMPASS) {
+        this.logger.debug("Skipping record view for unknown filesystem type", {
+          docId: docRef.id,
+          fileSystemType,
+        });
+      }
+    })().catch((error: unknown) => {
+      this.logger.debug("Failed to record document view", error, { docId: docRef.id });
+    });
 
     void this.waitForMetadataLoad(docRef)
       .then(() => {
