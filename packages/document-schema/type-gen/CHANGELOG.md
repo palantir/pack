@@ -1,5 +1,23 @@
 # @palantir/pack.document-schema.type-gen
 
+## 0.38.0
+
+### Minor Changes
+
+- 8a964e9: A third-party `ir deploy` now creates the document type at the IR's latest version, including the minor version (for example 1.5). Before, every type was created as 1.0, and a deploy of an IR at a minor version was rejected. Needs api-gateway 1.1977.0 or newer.
+- 08f4f19: Regenerate the platform SDK from api-gateway 1.1977.0, which adds indexed fields and document search filters, `Documents.getBatch`, document content download, the `orderedSet` field type, and optional schema versions when creating a document type. `state.foundry`, `state.foundry-event`, and `document-schema.type-gen` now require api-gateway 1.1977.0 or newer, and gotham-objects-gateway 2.1001.0 or newer on stacks that run it.
+- c753d5f: Remove the `S.ResourceRef` field type, which stored a bare RID string, and the `resourceRef` IR field type. Use `S.ResourceIdentifierRef`. It also holds a RID string, but the SDK stores it as a tagged ref so peering can translate it.
+- 266112a: Store `DocRef`, `UserRef`, and `ObjectRef` field values as tagged refs, like `S.ResourceIdentifierRef`, so peering can translate them. Apps still read and write the id string. The SDK now saves `{ __packRef: 1, __type: "docRef" | "userRef" | "objectRef", __ref: "<id>" }` instead of the bare string. An `ObjectRef` value must be an object RID.
+
+### Patch Changes
+
+- Updated dependencies [08f4f19]
+- Updated dependencies [c753d5f]
+- Updated dependencies [266112a]
+  - @palantir/pack.core@0.38.0
+  - @palantir/pack.schema@0.38.0
+  - @palantir/pack.document-schema.model-types@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes

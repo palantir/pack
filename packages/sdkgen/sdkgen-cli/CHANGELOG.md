@@ -1,5 +1,12 @@
 # @palantir/pack.sdkgen
 
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [c8b866a]
+  - @palantir/pack.codegen.core@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes

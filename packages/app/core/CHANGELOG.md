@@ -1,5 +1,22 @@
 # @palantir/pack.app
 
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [0735e9d]
+- Updated dependencies [1ff7fe3]
+- Updated dependencies [08f4f19]
+- Updated dependencies [0eefbca]
+- Updated dependencies [60233ca]
+- Updated dependencies [266112a]
+  - @palantir/pack.state.demo@0.38.0
+  - @palantir/pack.state.core@0.38.0
+  - @palantir/pack.core@0.38.0
+  - @palantir/pack.state.foundry@0.38.0
+  - @palantir/pack.auth@0.38.0
+  - @palantir/pack.auth.foundry@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes

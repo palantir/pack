@@ -1,5 +1,16 @@
 # @palantir/pack.sdkgen.pack-template
 
+## 0.38.0
+
+### Patch Changes
+
+- Updated dependencies [8a964e9]
+- Updated dependencies [08f4f19]
+- Updated dependencies [c753d5f]
+- Updated dependencies [266112a]
+  - @palantir/pack.document-schema.type-gen@0.38.0
+  - @palantir/pack.document-schema.model-types@0.38.0
+
 ## 0.37.0
 
 ### Patch Changes
