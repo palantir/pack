@@ -20,7 +20,7 @@ import type {
   DocumentMetadata,
   DocumentSchema,
 } from "@palantir/pack.document-schema.model-types";
-import type { DocumentSort, WithStateModule } from "@palantir/pack.state.core";
+import type { DocumentSort, IndexedFieldFilter, WithStateModule } from "@palantir/pack.state.core";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -45,6 +45,7 @@ export function useSearchDocuments<T extends DocumentSchema>(
   documentName?: string,
   pageSize: number = DEFAULT_PAGE_SIZE,
   orderBy?: DocumentSort,
+  where?: IndexedFieldFilter,
 ): UseSearchDocumentsResult {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | undefined>(undefined);
@@ -57,6 +58,8 @@ export function useSearchDocuments<T extends DocumentSchema>(
   const pendingRequestRef = useRef<number>(0);
   const orderByDirection = orderBy?.direction;
   const orderByField = orderBy?.field;
+  // A stable key for the filter so the search deps compare by content, not object identity.
+  const whereKey = where == null ? undefined : JSON.stringify(where);
 
   const search = useCallback(
     async (
@@ -78,6 +81,7 @@ export function useSearchDocuments<T extends DocumentSchema>(
             orderBy: orderByDirection == null || orderByField == null
               ? undefined
               : { direction: orderByDirection, field: orderByField },
+            where: whereKey == null ? undefined : (JSON.parse(whereKey) as IndexedFieldFilter),
             pageSize: searchPageSize,
             pageToken,
           },
@@ -97,13 +101,13 @@ export function useSearchDocuments<T extends DocumentSchema>(
         }
       }
     },
-    [app.state, documentTypeName, orderByDirection, orderByField, schema],
+    [app.state, documentTypeName, orderByDirection, orderByField, schema, whereKey],
   );
 
   useEffect(() => {
     setCurrentPage(1);
     setNextPageToken(undefined);
-  }, [documentName, orderByDirection, orderByField, pageSize]);
+  }, [documentName, orderByDirection, orderByField, pageSize, whereKey]);
 
   useEffect(() => {
     if (currentPage === 1) {

@@ -170,6 +170,10 @@ export function convertRecordDefToIr(
   const fields = Object.entries(recordDef.fields).map(([fieldKey, fieldType]): IFieldDef => {
     const dep = deprecations?.[fieldKey];
     const addedInMinorVersion = fieldMinorVersions?.[fieldKey] ?? 0;
+    // An indexed field is either Indexed(...) or Optional(Indexed(...)); the inner value type is
+    // unwrapped by convertTypeToFieldTypeUnion.
+    const isIndexed = fieldType.type === "indexed"
+      || (fieldType.type === "optional" && fieldType.item.type === "indexed");
     return {
       key: fieldKey,
       name: fieldKey,
@@ -186,6 +190,7 @@ export function convertRecordDefToIr(
           : {}),
       },
       isOptional: fieldType.type === "optional" ? true : undefined,
+      indexed: isIndexed ? true : undefined,
     };
   });
 
@@ -266,6 +271,10 @@ export function convertTypeToFieldTypeUnion(
       // Optional flag is handled at field level; unwrap and recurse on inner type
       return convertTypeToFieldTypeUnion(schemaType.item as P.Type, nameToExportKey);
 
+    case "indexed":
+      // Indexed flag is handled at field level; unwrap and recurse on inner type
+      return convertTypeToFieldTypeUnion(schemaType.item, nameToExportKey);
+
     case "resourceIdentifierRef":
     case "boolean":
     case "docRef":
@@ -324,6 +333,13 @@ function convertTypeToFieldValueUnion(
       // Nested optional — unwrap and continue
       // TODO: probably warn? maybe throw
       return convertTypeToFieldValueUnion(schemaType.item as P.Type, nameToExportKey);
+
+    case "indexed":
+      // Indexed marks a top-level field, not an array element. Reject it rather than silently
+      // dropping the flag.
+      throw new Error(
+        "Indexed(...) can only wrap a field's top-level type, not an array element.",
+      );
 
     case "ref": {
       const modelKey = nameToExportKey?.get(schemaType.name) ?? schemaType.name;

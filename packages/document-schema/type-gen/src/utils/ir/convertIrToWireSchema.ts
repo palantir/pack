@@ -93,6 +93,7 @@ function convertFieldDef(field: IFieldDef): FieldDef {
     name: field.name,
     description: orUndefined(field.description),
     isOptional: orUndefined(field.isOptional),
+    indexed: orUndefined(field.indexed),
     fieldType: convertFieldTypeUnion(field.fieldType),
     metadata: convertSchemaMeta(field.metadata),
   };

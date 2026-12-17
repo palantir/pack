@@ -50,6 +50,7 @@ export { createDocRef, invalidDocRef, isValidDocRef } from "./types/DocumentRefI
 export {
   DocumentLiveStatus,
   DocumentLoadStatus,
+  IndexedFieldFilters,
   MAX_LOAD_DOCUMENTS_BATCH_SIZE,
   tooManyDocumentIdsError,
 } from "./types/DocumentService.js";
@@ -66,6 +67,7 @@ export type {
   DocumentStatusChangeCallback,
   DocumentSyncStatus,
   DocumentType,
+  IndexedFieldFilter,
   RecordDocumentViewResult,
   RecordInvalidCallback,
   SearchDocumentsOptions,
