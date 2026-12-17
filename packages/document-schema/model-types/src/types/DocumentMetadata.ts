@@ -55,6 +55,11 @@ export interface DocumentMetadata {
   readonly description?: string;
   readonly documentTypeName: string;
   readonly name: string;
+  /**
+   * Values of the schema's indexed fields, keyed by field key. Written by the backend's async
+   * indexer (eventually consistent); absent for in-memory documents.
+   */
+  readonly indexedFields?: Record<string, string>;
   readonly operations?: readonly DocumentOperation[];
   /**
    * The ontology the document belongs to. Absent for documents with no ontology

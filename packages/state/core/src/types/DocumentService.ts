@@ -135,12 +135,40 @@ export interface DocumentSort {
   readonly field: DocumentSortField;
 }
 
+/**
+ * A filter over a document's indexed field values. Combine the leaf filters (eq, in, exists) with
+ * and, or, and not. `field` is the key of a field the schema marks indexed.
+ */
+export type IndexedFieldFilter =
+  | { readonly type: "eq"; readonly field: string; readonly value: string }
+  | { readonly type: "in"; readonly field: string; readonly values: ReadonlyArray<string> }
+  | { readonly type: "exists"; readonly field: string }
+  | { readonly type: "and"; readonly filters: ReadonlyArray<IndexedFieldFilter> }
+  | { readonly type: "or"; readonly filters: ReadonlyArray<IndexedFieldFilter> }
+  | { readonly type: "not"; readonly filter: IndexedFieldFilter };
+
+/** Builders for {@link IndexedFieldFilter}, e.g. `IndexedFieldFilters.eq("owner", rid)`. */
+export const IndexedFieldFilters = {
+  eq: (field: string, value: string): IndexedFieldFilter => ({ type: "eq", field, value }),
+  isIn: (field: string, values: readonly string[]): IndexedFieldFilter => (
+    { type: "in", field, values }
+  ),
+  exists: (field: string): IndexedFieldFilter => ({ type: "exists", field }),
+  and: (...filters: readonly IndexedFieldFilter[]): IndexedFieldFilter => ({
+    type: "and",
+    filters,
+  }),
+  or: (...filters: readonly IndexedFieldFilter[]): IndexedFieldFilter => ({ type: "or", filters }),
+  not: (filter: IndexedFieldFilter): IndexedFieldFilter => ({ type: "not", filter }),
+};
+
 export interface SearchDocumentsOptions {
   readonly documentName?: string;
   readonly ontologyRid?: string;
   readonly orderBy?: DocumentSort;
   readonly pageSize?: number;
   readonly pageToken?: string;
+  readonly where?: IndexedFieldFilter;
 }
 
 /**

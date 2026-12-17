@@ -30,6 +30,12 @@ function convertFieldType(field: P.Type): string {
       return "docRef";
     case "double":
       return "double";
+    case "indexed":
+      // The migration-step YAML format has no slot for field-level metadata like indexed.
+      throw new Error(
+        "The migration-step YAML format cannot represent indexed fields. "
+          + "Deploy indexed schemas through the IR path instead.",
+      );
     case "mediaRef":
       return "mediaRef";
     case "objectRef":

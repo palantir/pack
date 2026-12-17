@@ -19,6 +19,7 @@ export const TypeKind = {
   BOOLEAN: "boolean",
   DOC_REF: "docRef",
   DOUBLE: "double",
+  INDEXED: "indexed",
   MEDIA_REF: "mediaRef",
   OBJECT_REF: "objectRef",
   OPTIONAL: "optional",
@@ -95,12 +96,25 @@ export type UserRef = {
   readonly type: typeof TypeKind.USER_REF;
 };
 
-/** Any valid field type: a primitive, a composite (`Array`/`Optional`), or a `Ref`. */
+/** The field types search can index: a string, or a reference (indexed as its RID). */
+export type IndexableValueType =
+  | ResourceIdentifierRef
+  | String
+  | UserRef;
+
+/** A field the backend indexer stamps onto the document so search can filter on it. */
+export type Indexed<T extends IndexableValueType = IndexableValueType> = {
+  readonly type: typeof TypeKind.INDEXED;
+  readonly item: T;
+};
+
+/** Any valid field type: a primitive, a composite (`Array`/`Optional`/`Indexed`), or a `Ref`. */
 export type Type =
   | Array
   | Boolean
   | DocRef
   | Double
+  | Indexed
   | MediaRef
   | ObjectRef
   | ResourceIdentifierRef
@@ -125,6 +139,8 @@ export const Unknown: Unknown = { type: TypeKind.UNKNOWN };
 export const ResourceIdentifierRef: ResourceIdentifierRef = {
   type: TypeKind.RESOURCE_IDENTIFIER_REF,
 };
+/** A reference to a Foundry user. */
+export const UserRef: UserRef = { type: TypeKind.USER_REF };
 function unwrapOneOptional(t: TypeBase): TypeBase {
   return t.type === TypeKind.OPTIONAL && "item" in t ? (t as { item: TypeBase }).item : t;
 }
@@ -145,4 +161,12 @@ export const Optional = <T extends TypeBase>(item: T): Optional<T> => {
     throw new Error("Nested optionals (Optional(Optional(...))) are not supported.");
   }
   return { type: TypeKind.OPTIONAL, item };
+};
+
+/**
+ * Mark `item` as an indexed field. Only {@link IndexableValueType} fields qualify. For an optional
+ * indexed field, keep `Optional` outside: `Optional(Indexed(String))`.
+ */
+export const Indexed = <T extends IndexableValueType>(item: T): Indexed<T> => {
+  return { type: TypeKind.INDEXED, item };
 };

@@ -22,6 +22,7 @@ export interface IFieldDef {
   readonly "name": string;
   readonly "description"?: string | null;
   readonly "isOptional"?: boolean | null;
+  readonly "indexed"?: boolean | null;
   readonly "fieldType": IFieldTypeUnion.IFieldTypeUnion;
   readonly "metadata": ISchemaMeta;
 }

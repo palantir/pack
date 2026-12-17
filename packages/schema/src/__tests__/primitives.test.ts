@@ -152,6 +152,25 @@ describe("primitives", () => {
     });
   });
 
+  describe("Indexed", () => {
+    it("wraps an indexable field type", () => {
+      expect(P.Indexed(P.String)).toEqual({ type: "indexed", item: { type: "string" } });
+      expect(P.Indexed(P.UserRef)).toEqual({ type: "indexed", item: { type: "userRef" } });
+      expect(P.Indexed(P.ResourceIdentifierRef)).toEqual({
+        type: "indexed",
+        item: { type: "resourceIdentifierRef" },
+      });
+    });
+
+    it("rejects non-indexable field types at compile time", () => {
+      // The constraint is type-only (runtime still builds the object; backpack rejects the rest).
+      // @ts-expect-error Double is not an indexable field type.
+      expect(P.Indexed(P.Double)).toEqual({ type: "indexed", item: { type: "double" } });
+      // @ts-expect-error Boolean is not an indexable field type.
+      expect(P.Indexed(P.Boolean)).toEqual({ type: "indexed", item: { type: "boolean" } });
+    });
+  });
+
   describe("Type combinations", () => {
     it("should create optional array of optional strings", () => {
       const complexType = P.Optional(P.Array(P.Optional(P.String)));

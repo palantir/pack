@@ -29,6 +29,7 @@ import type {
   DiscretionaryPrincipal,
   DiscretionaryPrincipal as WireDiscretionaryPrincipal,
   Document as WireDocument,
+  DocumentSearchQuery as WireDocumentSearchQuery,
   DocumentSecurity as WireDocumentSecurity,
   DocumentTypeV2 as WireDocumentTypeV2,
   PublishedVersion as WirePublishedVersion,
@@ -251,7 +252,13 @@ export class FoundryDocumentService extends BaseYjsDocumentService<FoundryIntern
     const request: SearchDocumentsRequest = {
       documentTypeName,
       requestBody: {
-        query: options?.documentName != null ? { documentName: options.documentName } : undefined,
+        query: options?.documentName != null || options?.where != null
+          ? {
+            documentName: options?.documentName,
+            // The domain filter mirrors the wire shape; it differs only in readonly arrays.
+            where: options?.where as WireDocumentSearchQuery["where"],
+          }
+          : undefined,
         orderBy: options?.orderBy,
         pageSize: options?.pageSize,
         pageToken: options?.pageToken,
@@ -1233,6 +1240,7 @@ function getLocalDocumentMetadata(
     description: wireDocument.description,
     documentTypeName: wireDocument.documentTypeName,
     name: wireDocument.name,
+    indexedFields: wireDocument.indexedFields,
     operationalVersion: wireDocument.operationalVersion,
     operations: wireDocument.operations,
     ontologyRid: wireDocument.ontologyRid,
