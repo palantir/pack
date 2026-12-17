@@ -16,9 +16,33 @@
 
 export { cli } from "./cli.js";
 export { registerIrCommands } from "./commands/ir/registerIrCommands.js";
+export { registerPreferencesCommands } from "./commands/preferences/registerPreferencesCommands.js";
 export { registerSchemaCommands } from "./commands/schema/registerSchemaCommands.js";
 export { registerStepsCommands } from "./commands/steps/registerStepsCommands.js";
 export { generateZodSchemasFromIr } from "./utils/ir/generateZodSchemasFromIr.js";
+export type {
+  GetPreferenceSchemaResponseWire,
+  PreferenceSchemaWire,
+} from "./utils/preferences/backpackPreferenceSchemaWire.js";
+export {
+  generatePreferencesSdk,
+  type PreferencesSdkFiles,
+} from "./utils/preferences/generatePreferencesSdk.js";
+export {
+  convertPreferenceSchemaResponse,
+  createMockPreferenceSchemaSource,
+  loadPreferenceSchema,
+  type PreferenceSchemaKey,
+  type PreferenceSchemaSource,
+} from "./utils/preferences/loadPreferenceSchema.js";
+export {
+  type PreferenceSchema,
+  PreferenceSchemaError,
+} from "./utils/preferences/preferenceSchemaModel.js";
+export {
+  readMockPreferenceSchemaSource,
+  writePreferencesSdk,
+} from "./utils/preferences/writePreferencesSdk.js";
 export {
   convertSchemaToSteps,
   convertStepsToYamlString,

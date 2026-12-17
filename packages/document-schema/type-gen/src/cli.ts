@@ -16,6 +16,7 @@
 
 import { Command } from "commander";
 import { registerIrCommands } from "./commands/ir/registerIrCommands.js";
+import { registerPreferencesCommands } from "./commands/preferences/registerPreferencesCommands.js";
 import { registerSchemaCommands } from "./commands/schema/registerSchemaCommands.js";
 import { registerStepsCommands } from "./commands/steps/registerStepsCommands.js";
 
@@ -28,6 +29,7 @@ export function cli(args: string[]): void {
     .version("0.0.1");
 
   registerIrCommands(program);
+  registerPreferencesCommands(program);
   registerSchemaCommands(program);
   registerStepsCommands(program);
 
