@@ -30,7 +30,7 @@ export type PreferencesSdkFiles = ReadonlyMap<string, string>;
 interface NamedPreference {
   readonly def: PreferenceDef;
   readonly categoryId: string;
-  /** camelCase key in `prefs`, e.g. `timeZone`. */
+  /** camelCase key in `prefs` and the client, e.g. `timeZone`. */
   readonly key: string;
   /** PascalCase stem for types and methods, e.g. `TimeZone`. */
   readonly pascal: string;
@@ -44,6 +44,8 @@ interface NamedPreference {
  * - `values.ts`: a value type per preference, plus `PreferenceValues` keyed by id
  * - `preferences.ts`: a typed descriptor per preference (id, levels, mode, field, default),
  *   the `prefs` map, and category metadata
+ * - `guards.ts`: an `is<Name>Value(value): value is <Name>Value` type guard per preference
+ * - `client.ts`: `createPreferencesClient(transport)` with generic and per-preference methods
  * - `index.ts`: barrel export
  */
 export function generatePreferencesSdk(schema: PreferenceSchema): PreferencesSdkFiles {
@@ -52,6 +54,8 @@ export function generatePreferencesSdk(schema: PreferenceSchema): PreferencesSdk
     ["_runtime.ts", GENERATED_FILE_HEADER + PREFERENCES_RUNTIME_SOURCE],
     ["values.ts", generateValues(named)],
     ["preferences.ts", generateDescriptors(schema, named)],
+    ["guards.ts", generateGuards(named)],
+    ["client.ts", generateClient(named)],
     ["index.ts", generateIndex()],
   ]);
 }
@@ -218,12 +222,148 @@ function generateDescriptors(schema: PreferenceSchema, named: readonly NamedPref
 }
 
 // ---------------------------------------------------------------------------
+// guards.ts
+// ---------------------------------------------------------------------------
+
+function generateGuards(named: readonly NamedPreference[]): string {
+  let out = GENERATED_FILE_HEADER;
+  if (named.length === 0) {
+    return out + "export {};\n";
+  }
+  out += `import { isPreferenceValue } from "./_runtime.js";\n`;
+  out += `import { prefs } from "./preferences.js";\n`;
+  out += `import type {\n${
+    named.map(p => `  ${p.pascal}Value,\n`).join("")
+  }} from "./values.js";\n`;
+  out += "\n";
+  for (const p of named) {
+    const label = escapeDoc(p.def.displayName ?? p.def.id);
+    out += `/**\n`;
+    out += ` * Whether \`value\` is a valid \`${label}\` value: the right type and within the\n`;
+    out += ` * schema's constraints.\n`;
+    out += ` */\n`;
+    out += `export function is${p.pascal}Value(value: unknown): value is ${p.pascal}Value {\n`;
+    out += `  return isPreferenceValue(prefs.${p.key}.field, value);\n`;
+    out += `}\n\n`;
+  }
+  return out.trimEnd() + "\n";
+}
+
+// ---------------------------------------------------------------------------
+// client.ts
+// ---------------------------------------------------------------------------
+
+function generateClient(named: readonly NamedPreference[]): string {
+  const readable = named.filter(p => p.def.mode !== "write-only");
+  const userWritable = named.filter(p => p.def.levels.includes("USER"));
+  const resolved = (p: NamedPreference) =>
+    p.def.defaultValue !== undefined ? `${p.pascal}Value` : `${p.pascal}Value | undefined`;
+
+  let out = GENERATED_FILE_HEADER;
+  out += `import type {\n`;
+  out += `  AnyPreferenceDescriptor,\n`;
+  out += `  PreferencesTransport,\n`;
+  out += `  PreferenceValueOf,\n`;
+  out += `  ResolvedPreferenceValue,\n`;
+  out += `} from "./_runtime.js";\n`;
+  out += `import { readPreference, readPreferences, writeUserOverride } from "./_runtime.js";\n`;
+  out += `import { prefs } from "./preferences.js";\n`;
+  if (named.length > 0) {
+    out += `import type {\n${
+      named.map(p => `  ${p.pascal}Value,\n`).join("")
+    }} from "./values.js";\n`;
+  }
+  out += "\n";
+
+  out += `/** Preferences that can be read (every preference not declared write-only). */\n`;
+  out += `export type ReadablePreference = ${unionOf(readable)};\n\n`;
+  out += `/** Preferences a user can override (declared with the USER level). */\n`;
+  out += `export type UserWritablePreference = ${unionOf(userWritable)};\n\n`;
+
+  out += `/** Effective values of every readable preference, keyed by generated name. */\n`;
+  out += `export interface ResolvedPreferences {\n`;
+  for (const p of readable) {
+    out += `  readonly ${p.key}: ${resolved(p)};\n`;
+  }
+  out += `}\n\n`;
+
+  out += `export interface PreferencesClient {\n`;
+  out += `  /** Read the caller's effective value, falling back to the schema default. */\n`;
+  out += `  get<P extends ReadablePreference>(pref: P): Promise<ResolvedPreferenceValue<P>>;\n`;
+  out += `  /** Read every readable preference in one call. */\n`;
+  out += `  getAll(): Promise<ResolvedPreferences>;\n`;
+  out += `  /** Set the caller's override. */\n`;
+  out +=
+    `  setUserOverride<P extends UserWritablePreference>(pref: P, value: PreferenceValueOf<P>): Promise<void>;\n`;
+  out += `  /** Clear the caller's override so admin settings and defaults apply. */\n`;
+  out += `  clearUserOverride(pref: UserWritablePreference): Promise<void>;\n`;
+  for (const p of named) {
+    const label = p.def.displayName ?? p.def.id;
+    if (p.def.mode !== "write-only") {
+      out += `  /** Read \`${escapeDoc(label)}\`. */\n`;
+      out += `  get${p.pascal}(): Promise<${resolved(p)}>;\n`;
+    }
+    if (p.def.levels.includes("USER")) {
+      out += `  /** Set the caller's override of \`${escapeDoc(label)}\`. */\n`;
+      out += `  set${p.pascal}(value: ${p.pascal}Value): Promise<void>;\n`;
+      out += `  /** Clear the caller's override of \`${escapeDoc(label)}\`. */\n`;
+      out += `  clear${p.pascal}(): Promise<void>;\n`;
+    }
+  }
+  out += `}\n\n`;
+
+  out += `/**\n`;
+  out += ` * Create a typed client for this app's preferences. The transport makes the\n`;
+  out += ` * preference service calls; this client converts typed values to and from\n`;
+  out += ` * the wire form and applies schema defaults.\n`;
+  out += ` */\n`;
+  out +=
+    `export function createPreferencesClient(transport: PreferencesTransport): PreferencesClient {\n`;
+  out += `  const readable: readonly AnyPreferenceDescriptor[] = [\n`;
+  for (const p of readable) {
+    out += `    prefs.${p.key},\n`;
+  }
+  out += `  ];\n`;
+  out += `  return {\n`;
+  out += `    get: pref => readPreference(transport, pref),\n`;
+  out += `    getAll: async () => {\n`;
+  out += `      const values = await readPreferences(transport, readable);\n`;
+  out += `      return {\n`;
+  for (const p of readable) {
+    out += `        ${p.key}: values[prefs.${p.key}.id] as ${resolved(p)},\n`;
+  }
+  out += `      };\n`;
+  out += `    },\n`;
+  out += `    setUserOverride: (pref, value) => writeUserOverride(transport, pref, value),\n`;
+  out += `    clearUserOverride: pref => writeUserOverride(transport, pref, undefined),\n`;
+  for (const p of named) {
+    if (p.def.mode !== "write-only") {
+      out += `    get${p.pascal}: () => readPreference(transport, prefs.${p.key}),\n`;
+    }
+    if (p.def.levels.includes("USER")) {
+      out += `    set${p.pascal}: value => writeUserOverride(transport, prefs.${p.key}, value),\n`;
+      out +=
+        `    clear${p.pascal}: () => writeUserOverride(transport, prefs.${p.key}, undefined),\n`;
+    }
+  }
+  out += `  };\n`;
+  out += `}\n`;
+  return out;
+}
+
+function unionOf(named: readonly NamedPreference[]): string {
+  return named.length === 0 ? "never" : named.map(p => `typeof prefs.${p.key}`).join(" | ");
+}
+
+// ---------------------------------------------------------------------------
 // index.ts
 // ---------------------------------------------------------------------------
 
 function generateIndex(): string {
   let out = GENERATED_FILE_HEADER;
   out += `export * from "./_runtime.js";\n`;
+  out += `export * from "./client.js";\n`;
+  out += `export * from "./guards.js";\n`;
   out += `export * from "./preferences.js";\n`;
   out += `export type * from "./values.js";\n`;
   return out;
