@@ -2,3 +2,4 @@ footgun
 minifiers
 osdk
 sdkgen
+prefs
