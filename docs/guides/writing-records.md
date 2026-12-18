@@ -55,7 +55,7 @@ Fields you don't pass are kept, including fields that a newer version of your ap
 
 ## Replace a record
 
-On an existing ID, `setRecord` deletes every field, then writes the ones you pass:
+On an existing ID, `setRecord` leaves the record with exactly the fields you pass: it deletes the others and writes the values that changed.
 
 ```ts
 // shape-1 had { top: 0, left: 0, fillColor: "red" }
@@ -63,7 +63,7 @@ await doc.setRecord(ShapeBoxModel, "shape-1", { top: 5, left: 5 });
 // shape-1 is now { top: 5, left: 5 }; fillColor is gone
 ```
 
-This also deletes fields that a newer version of your app added, because your app doesn't know to pass them. To add a record, use `createRecord`. To edit one, use `updateRecord`.
+A value you pass unchanged isn't written again, so if another user changes that field at the same time, their change is kept. This also deletes fields that a newer version of your app added, because your app doesn't know to pass them. To add a record, use `createRecord`. To edit one, use `updateRecord`.
 
 ## Delete a record
 

@@ -23,6 +23,7 @@ import {
   type UpgradeFns,
   type UpgradeRegistryMap,
 } from "@palantir/pack.document-schema.model-types";
+import { clone, isDeepEqual } from "remeda";
 import * as Y from "yjs";
 import { isStoredPackRef } from "../upgrade/PackRef.js";
 import { resolveAndApplyLens } from "../upgrade/UpgradeLens.js";
@@ -71,9 +72,7 @@ export function setRecord(
       addDocumentUpdateSchemaVersionToTransaction(transaction, documentUpdateSchemaVersion);
     }
     if (currentRecord != null) {
-      // Clear existing record completely
-      currentRecord.clear();
-      populateYMapFromState(currentRecord, state);
+      reconcileYMapWithState(currentRecord, state);
     } else {
       // Create new record
       const newRecord = new Y.Map();
@@ -149,7 +148,7 @@ function populateYMapFromState(
       if (Array.isArray(value)) {
         const yArray = new Y.Array();
         value.forEach(item => {
-          yArray.push([item]);
+          yArray.push([clone(item)]);
         });
         yMap.set(key, yArray);
       } else if (isStoredPackRef(value)) {
@@ -163,6 +162,50 @@ function populateYMapFromState(
       }
     });
   }
+}
+
+/**
+ * Makes an existing map hold exactly `state`, writing only what differs. Fields that `state`
+ * leaves out or sets to undefined are deleted. Unchanged values aren't written again, so a
+ * concurrent edit to them from another client survives. Nested objects are reconciled the same way.
+ */
+function reconcileYMapWithState(
+  yMap: Y.Map<unknown>,
+  state: unknown,
+): void {
+  if (state == null || typeof state !== "object") return;
+
+  const entries = Object.entries(state).filter(([, value]) => value !== undefined);
+  const keys = new Set(entries.map(([key]) => key));
+  for (const key of Array.from(yMap.keys())) {
+    if (!keys.has(key)) {
+      yMap.delete(key);
+    }
+  }
+
+  for (const [key, value] of entries) {
+    const existing = yMap.get(key);
+    if (isNestedObject(value) && existing instanceof Y.Map) {
+      reconcileYMapWithState(existing, value);
+    } else if (!isStoredValueEqual(existing, value)) {
+      populateYMapFromState(yMap, { [key]: value });
+    }
+  }
+}
+
+/** A value that populateYMapFromState stores as a nested Y.Map. */
+function isNestedObject(value: unknown): value is object {
+  return typeof value === "object" && value != null && !Array.isArray(value)
+    && !isStoredPackRef(value);
+}
+
+/** Whether `stored` already holds `value`. Nested objects are reconciled instead of compared. */
+function isStoredValueEqual(stored: unknown, value: unknown): boolean {
+  if (Array.isArray(value)) {
+    return stored instanceof Y.Array && isDeepEqual(stored.toArray(), value);
+  }
+  return !isNestedObject(value) && !(stored instanceof Y.AbstractType)
+    && isDeepEqual(stored, value);
 }
 
 function updateYMapFromPartialState(
@@ -180,7 +223,7 @@ function updateYMapFromPartialState(
       if (Array.isArray(value)) {
         const yArray = new Y.Array();
         value.forEach(item => {
-          yArray.push([item]);
+          yArray.push([clone(item)]);
         });
         yMap.set(key, yArray);
       } else if (isStoredPackRef(value)) {
@@ -209,7 +252,9 @@ function yMapToState(yMap: Y.Map<unknown>): ModelData<Model> {
 
   yMap.forEach((value, key) => {
     if (value instanceof Y.Array) {
-      state[key] = value.toArray();
+      // Yjs keeps array items by reference. Copying them here and on write means app code can't
+      // change stored content without writing it, which setRecord's unchanged-value check needs.
+      state[key] = clone(value.toArray());
     } else if (value instanceof Y.Map) {
       state[key] = yMapToState(value);
     } else {
