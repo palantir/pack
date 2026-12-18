@@ -336,8 +336,10 @@ export interface DocumentRef<D extends DocumentSchema = DocumentSchema> {
    * Create a record, or replace every field of an existing one. Prefer
    * {@link createRecord} to add records and {@link updateRecord} to edit them.
    *
-   * On an existing ID, this deletes every field and writes the new ones, so
-   * fields you leave out are removed — including fields a newer app version
+   * On an existing ID, this leaves the record with exactly the fields you pass:
+   * it deletes the others and writes the values that changed. A value you pass
+   * unchanged isn't written again, so a concurrent edit to that field is kept.
+   * Fields you leave out are removed — including fields a newer app version
    * added — and `{}` clears the record.
    *
    * The data parameter is `never` on the base interface — narrow to a

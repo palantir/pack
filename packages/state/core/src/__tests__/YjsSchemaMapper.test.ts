@@ -95,4 +95,30 @@ describe("setRecord on an existing record", () => {
       getRecordSnapshot(peers.a, "Shape", shapeId),
     );
   });
+
+  it("sends a change made to an array item from a snapshot", () => {
+    const peers = createTwoPeers();
+    setRecord(peers.a, "Shape", shapeId, { points: [{ x: 1 }] });
+    peers.syncAToB();
+
+    const shape = getRecordSnapshot(peers.a, "Shape", shapeId) as { points: Array<{ x: number }> };
+    shape.points[0]!.x = 2;
+    setRecord(peers.a, "Shape", shapeId, shape);
+    peers.syncAToB();
+
+    expect(getRecordSnapshot(peers.b, "Shape", shapeId)).toEqual({ points: [{ x: 2 }] });
+  });
+
+  it("sends a change made to an array item passed in earlier", () => {
+    const peers = createTwoPeers();
+    const shape = { points: [{ x: 1 }] };
+    setRecord(peers.a, "Shape", shapeId, shape);
+    peers.syncAToB();
+
+    shape.points[0]!.x = 2;
+    setRecord(peers.a, "Shape", shapeId, shape);
+    peers.syncAToB();
+
+    expect(getRecordSnapshot(peers.b, "Shape", shapeId)).toEqual({ points: [{ x: 2 }] });
+  });
 });

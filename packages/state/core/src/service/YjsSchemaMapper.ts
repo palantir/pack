@@ -23,7 +23,7 @@ import {
   type UpgradeFns,
   type UpgradeRegistryMap,
 } from "@palantir/pack.document-schema.model-types";
-import { isDeepEqual } from "remeda";
+import { clone, isDeepEqual } from "remeda";
 import * as Y from "yjs";
 import { isStoredPackRef } from "../upgrade/PackRef.js";
 import { resolveAndApplyLens } from "../upgrade/UpgradeLens.js";
@@ -148,7 +148,7 @@ function populateYMapFromState(
       if (Array.isArray(value)) {
         const yArray = new Y.Array();
         value.forEach(item => {
-          yArray.push([item]);
+          yArray.push([clone(item)]);
         });
         yMap.set(key, yArray);
       } else if (isStoredPackRef(value)) {
@@ -223,7 +223,7 @@ function updateYMapFromPartialState(
       if (Array.isArray(value)) {
         const yArray = new Y.Array();
         value.forEach(item => {
-          yArray.push([item]);
+          yArray.push([clone(item)]);
         });
         yMap.set(key, yArray);
       } else if (isStoredPackRef(value)) {
@@ -252,7 +252,9 @@ function yMapToState(yMap: Y.Map<unknown>): ModelData<Model> {
 
   yMap.forEach((value, key) => {
     if (value instanceof Y.Array) {
-      state[key] = value.toArray();
+      // Yjs keeps array items by reference. Copying them here and on write means app code can't
+      // change stored content without writing it, which setRecord's unchanged-value check needs.
+      state[key] = clone(value.toArray());
     } else if (value instanceof Y.Map) {
       state[key] = yMapToState(value);
     } else {
