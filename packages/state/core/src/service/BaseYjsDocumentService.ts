@@ -881,6 +881,7 @@ export abstract class BaseYjsDocumentService<TDoc extends InternalYjsDoc = Inter
       recordRef.id,
       storedState,
       documentUpdateSchemaVersion,
+      internalDoc.upgrades,
     );
 
     this.logger.debug("setRecord", {

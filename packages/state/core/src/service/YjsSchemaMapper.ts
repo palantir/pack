@@ -60,6 +60,7 @@ export function setRecord(
   recordId: RecordId,
   state: ModelData<Model>,
   documentUpdateSchemaVersion?: number,
+  upgrades?: UpgradeRegistryMap,
 ): boolean {
   const recordsCollection = getRecordsMap(yDoc, storageName);
   const currentRecord = recordsCollection.get(recordId as string) as Y.Map<unknown> | undefined;
@@ -71,8 +72,14 @@ export function setRecord(
       addDocumentUpdateSchemaVersionToTransaction(transaction, documentUpdateSchemaVersion);
     }
     if (currentRecord != null) {
-      // Clear existing record completely
-      currentRecord.clear();
+      // Delete the fields this app's schema has and keep the others, such as fields a newer minor
+      // version added. Without the schema, delete every field.
+      const knownFields = getKnownFields(currentRecord, state, storageName, upgrades);
+      for (const key of Array.from(currentRecord.keys())) {
+        if (knownFields == null || knownFields.has(key)) {
+          currentRecord.delete(key);
+        }
+      }
       populateYMapFromState(currentRecord, state);
     } else {
       // Create new record
@@ -83,6 +90,37 @@ export function setRecord(
   });
 
   return wasExisting;
+}
+
+/**
+ * The fields this app's schema has for a stored record, or undefined if it can't tell. A union
+ * record's fields are its variant's, so undefined too when `state` changes the variant: none of
+ * the old variant's fields belong to the new one, even those this app doesn't know.
+ */
+function getKnownFields(
+  record: Y.Map<unknown>,
+  state: ModelData<Model>,
+  storageName: string,
+  upgrades: UpgradeRegistryMap | undefined,
+): ReadonlySet<string> | undefined {
+  const entry = upgrades?.[storageName];
+  if (entry == null) {
+    return undefined;
+  }
+  if (!("discriminant" in entry)) {
+    return new Set(Object.keys(entry.allFields));
+  }
+
+  const variant = (state as Record<string, unknown>)[entry.discriminant];
+  const variantModelName = typeof variant === "string" ? entry.variants[variant] : undefined;
+  const variantEntry = variantModelName == null ? undefined : upgrades?.[variantModelName];
+  if (
+    variantEntry == null || "discriminant" in variantEntry
+    || record.get(entry.discriminant) !== variant
+  ) {
+    return undefined;
+  }
+  return new Set([entry.discriminant, ...Object.keys(variantEntry.allFields)]);
 }
 
 export function getRecordSnapshot(
