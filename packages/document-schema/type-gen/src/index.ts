@@ -15,6 +15,7 @@
  */
 
 export { cli } from "./cli.js";
+export { registerDocumentsCommands } from "./commands/documents/registerDocumentsCommands.js";
 export { registerIrCommands } from "./commands/ir/registerIrCommands.js";
 export { registerSchemaCommands } from "./commands/schema/registerSchemaCommands.js";
 export { registerStepsCommands } from "./commands/steps/registerStepsCommands.js";
