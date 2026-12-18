@@ -964,6 +964,49 @@ importers:
 
   packages/monorepo/tsconfig: {}
 
+  packages/preference-schema/pref-gen:
+    dependencies:
+      commander:
+        specifier: 'catalog:'
+        version: 14.0.2
+      consola:
+        specifier: 'catalog:'
+        version: 3.4.2
+      find-up:
+        specifier: 'catalog:'
+        version: 8.0.0
+      fs-extra:
+        specifier: 'catalog:'
+        version: 11.3.2
+      js-yaml:
+        specifier: ^4.1.1
+        version: 4.1.1
+    devDependencies:
+      '@palantir/pack.monorepo.tsconfig':
+        specifier: workspace:~
+        version: link:../../monorepo/tsconfig
+      '@types/fs-extra':
+        specifier: 'catalog:'
+        version: 11.0.4
+      '@types/js-yaml':
+        specifier: ^4.0.9
+        version: 4.0.9
+      '@types/node':
+        specifier: 'catalog:'
+        version: 20.19.19
+      prettier:
+        specifier: 'catalog:'
+        version: 3.7.3
+      rimraf:
+        specifier: 'catalog:'
+        version: 6.1.2
+      tslib:
+        specifier: 'catalog:'
+        version: 2.8.1
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   packages/schema:
     devDependencies:
       '@palantir/pack.monorepo.tsconfig':
