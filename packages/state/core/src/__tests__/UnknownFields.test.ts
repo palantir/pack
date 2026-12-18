@@ -30,13 +30,26 @@ import { z } from "zod";
 import { getRecordSnapshot, setRecord } from "../service/YjsSchemaMapper.js";
 import { getStateModule } from "../types/StateModule.js";
 import { createTestApp } from "./testUtils.js";
+import { createTwoPeers } from "./twoPeers.js";
 
 const primitive: FieldDef = { type: { kind: "primitive" } };
 
-// This app's schema. A newer minor version adds `label` to boxes, which this app doesn't have.
+// This app's schema. A newer minor version adds `label` to boxes and `style` to borders, which this
+// app doesn't have.
 const upgrades: UpgradeRegistryMap = {
+  Border: { modelName: "Border", allFields: { width: primitive }, steps: [] },
   Box: { modelName: "Box", allFields: { color: primitive, left: primitive }, steps: [] },
   Circle: { modelName: "Circle", allFields: { radius: primitive }, steps: [] },
+  // A record that embeds a record and a union.
+  Frame: {
+    modelName: "Frame",
+    allFields: {
+      border: { type: { kind: "optional", inner: { kind: "modelRef", model: "Border" } } },
+      shape: { type: { kind: "modelRef", model: "Shape" } },
+      title: primitive,
+    },
+    steps: [],
+  },
   Shape: {
     modelName: "Shape",
     discriminant: "shapeType",
@@ -80,6 +93,41 @@ describe("setRecord on a record with fields this app doesn't have", () => {
     save(yDoc, "Shape", { shapeType: "circle", radius: 3 });
 
     expect(getRecordSnapshot(yDoc, "Shape", shapeId)).toEqual({ shapeType: "circle", radius: 3 });
+  });
+
+  it("keeps them inside an embedded record or union", () => {
+    const yDoc = new Y.Doc();
+    save(yDoc, "Frame", {
+      border: { style: "dashed", width: 1 },
+      shape: { shapeType: "box", color: "red", left: 0, label: "Hi" },
+      title: "Old",
+    });
+
+    save(yDoc, "Frame", { border: { width: 2 }, shape: { shapeType: "box", left: 5 } });
+
+    expect(getRecordSnapshot(yDoc, "Frame", shapeId)).toEqual({
+      border: { style: "dashed", width: 2 },
+      shape: { shapeType: "box", left: 5, label: "Hi" },
+    });
+  });
+
+  it("deletes them when an embedded union changes variant, writing it anew", () => {
+    const peers = createTwoPeers();
+    save(peers.a, "Frame", { shape: { shapeType: "box", left: 0, label: "Hi" } });
+    peers.syncAToB();
+
+    // B moves the box while A turns it into a circle. Changing A's map in place would let B's
+    // `left` survive on the circle.
+    save(peers.b, "Frame", { shape: { shapeType: "box", left: 5 } });
+    save(peers.a, "Frame", { shape: { shapeType: "circle", radius: 3 } });
+    peers.syncBoth();
+
+    expect(getRecordSnapshot(peers.a, "Frame", shapeId)).toEqual({
+      shape: { shapeType: "circle", radius: 3 },
+    });
+    expect(getRecordSnapshot(peers.b, "Frame", shapeId)).toEqual(
+      getRecordSnapshot(peers.a, "Frame", shapeId),
+    );
   });
 
   it("keeps them when the app calls setRecord through the state module", async () => {

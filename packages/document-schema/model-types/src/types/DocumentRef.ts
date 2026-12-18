@@ -333,13 +333,13 @@ export interface DocumentRef<D extends DocumentSchema = DocumentSchema> {
   updateRecord(ref: RecordRef, data: never): Promise<void>;
 
   /**
-   * Create a record, or replace every field of an existing one. Prefer
+   * Create a record, or replace the fields of an existing one. Prefer
    * {@link createRecord} to add records and {@link updateRecord} to edit them.
    *
    * On an existing ID, this deletes the fields your app knows and writes the
    * new ones, so fields you leave out are removed and `{}` clears them. Fields
-   * a newer minor version added are kept; changing a union record's variant
-   * removes them too.
+   * a newer minor version added are kept, inside embedded records too, but not
+   * inside list items; changing a union's variant removes them.
    *
    * The data parameter is `never` on the base interface — narrow to a
    * version-specific type before calling this method.

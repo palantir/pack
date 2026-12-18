@@ -6,12 +6,12 @@ sidebar_position: 3
 
 A document stores **records**, one per ID for each record type in your schema. Four methods on `doc` change them:
 
-| Method         | Use it to              | If the ID exists     | If the ID is new |
-| -------------- | ---------------------- | -------------------- | ---------------- |
-| `createRecord` | Add a record           | Rejects              | Creates it       |
-| `updateRecord` | Change some fields     | Changes them         | Rejects          |
-| `setRecord`    | Replace a whole record | Replaces every field | Creates it       |
-| `deleteRecord` | Remove a record        | Deletes it           | Does nothing     |
+| Method         | Use it to              | If the ID exists                   | If the ID is new |
+| -------------- | ---------------------- | ---------------------------------- | ---------------- |
+| `createRecord` | Add a record           | Rejects                            | Creates it       |
+| `updateRecord` | Change some fields     | Changes them                       | Rejects          |
+| `setRecord`    | Replace a whole record | Replaces the fields your app knows | Creates it       |
+| `deleteRecord` | Remove a record        | Deletes it                         | Does nothing     |
 
 Each method returns a promise. When it rejects, nothing was written, so handle the rejection. All four also reject while the document needs a refresh (`status.data.error.requiresRefresh`).
 
@@ -63,7 +63,7 @@ await doc.setRecord(ShapeBoxModel, "shape-1", { top: 5, left: 5 });
 // shape-1 is now { top: 5, left: 5 }; fillColor is gone
 ```
 
-Fields that a newer minor version added are kept, so an older copy of your app doesn't delete them. Changing a union record's variant deletes every field. To add a record, use `createRecord`. To edit one, use `updateRecord`.
+Fields that a newer minor version added are kept, so an older copy of your app doesn't delete them. That includes fields inside an embedded record, but not inside list items, which are written whole. Changing a union's variant, in the record or in an embedded value, writes it whole too. To add a record, use `createRecord`. To edit one, use `updateRecord`.
 
 ## Delete a record
 

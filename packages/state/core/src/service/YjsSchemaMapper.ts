@@ -16,6 +16,8 @@
 
 import {
   type DocumentSchema,
+  type FieldDef,
+  type FieldTypeDescriptor,
   getMetadata,
   type Model,
   type ModelData,
@@ -72,15 +74,13 @@ export function setRecord(
       addDocumentUpdateSchemaVersionToTransaction(transaction, documentUpdateSchemaVersion);
     }
     if (currentRecord != null) {
-      // Delete the fields this app's schema has and keep the others, such as fields a newer minor
-      // version added. Without the schema, delete every field.
-      const knownFields = getKnownFields(currentRecord, state, storageName, upgrades);
-      for (const key of Array.from(currentRecord.keys())) {
-        if (knownFields == null || knownFields.has(key)) {
-          currentRecord.delete(key);
-        }
-      }
-      populateYMapFromState(currentRecord, state);
+      const fields = state as Record<string, unknown>;
+      replaceFields(
+        currentRecord,
+        fields,
+        getKnownFields(currentRecord, fields, storageName, upgrades),
+        upgrades,
+      );
     } else {
       // Create new record
       const newRecord = new Y.Map();
@@ -93,34 +93,90 @@ export function setRecord(
 }
 
 /**
- * The fields this app's schema has for a stored record, or undefined if it can't tell. A union
- * record's fields are its variant's, so undefined too when `state` changes the variant: none of
- * the old variant's fields belong to the new one, even those this app doesn't know.
+ * Make an existing map hold `state`. Deletes the fields in `knownFields` and keeps the others, such
+ * as fields a newer minor version added; without `knownFields`, deletes every field. A known field
+ * holding an embedded record or union is replaced the same way, so newer fields inside it are kept
+ * too. When this app can't tell an embedded value's fields, it's written anew.
+ */
+function replaceFields(
+  yMap: Y.Map<unknown>,
+  state: Record<string, unknown>,
+  knownFields: ReadonlyMap<string, FieldTypeDescriptor> | undefined,
+  upgrades: UpgradeRegistryMap | undefined,
+): void {
+  const replacedInPlace = new Set<string>();
+  for (const [key, value] of Object.entries(state)) {
+    const existing = yMap.get(key);
+    const embeddedModelName = getEmbeddedModelName(knownFields?.get(key));
+    if (embeddedModelName == null || !(existing instanceof Y.Map) || !isPlainObject(value)) {
+      continue;
+    }
+    const embeddedFields = getKnownFields(existing, value, embeddedModelName, upgrades);
+    if (embeddedFields != null) {
+      replaceFields(existing, value, embeddedFields, upgrades);
+      replacedInPlace.add(key);
+    }
+  }
+
+  for (const key of Array.from(yMap.keys())) {
+    if (!replacedInPlace.has(key) && (knownFields == null || knownFields.has(key))) {
+      yMap.delete(key);
+    }
+  }
+  populateYMapFromState(
+    yMap,
+    Object.fromEntries(Object.entries(state).filter(([key]) => !replacedInPlace.has(key))),
+  );
+}
+
+/**
+ * The fields, with their types, that this app's schema has for a stored value of `modelName`, or
+ * undefined if it can't tell. A union value's fields are its variant's, so undefined too when
+ * `state` changes the variant: none of the old variant's fields belong to the new one, even those
+ * this app doesn't know.
  */
 function getKnownFields(
-  record: Y.Map<unknown>,
-  state: ModelData<Model>,
-  storageName: string,
+  stored: Y.Map<unknown>,
+  state: Record<string, unknown>,
+  modelName: string,
   upgrades: UpgradeRegistryMap | undefined,
-): ReadonlySet<string> | undefined {
-  const entry = upgrades?.[storageName];
+): ReadonlyMap<string, FieldTypeDescriptor> | undefined {
+  const entry = upgrades?.[modelName];
   if (entry == null) {
     return undefined;
   }
   if (!("discriminant" in entry)) {
-    return new Set(Object.keys(entry.allFields));
+    return getFieldTypes(entry.allFields);
   }
 
-  const variant = (state as Record<string, unknown>)[entry.discriminant];
+  const variant = state[entry.discriminant];
   const variantModelName = typeof variant === "string" ? entry.variants[variant] : undefined;
   const variantEntry = variantModelName == null ? undefined : upgrades?.[variantModelName];
   if (
     variantEntry == null || "discriminant" in variantEntry
-    || record.get(entry.discriminant) !== variant
+    || stored.get(entry.discriminant) !== variant
   ) {
     return undefined;
   }
-  return new Set([entry.discriminant, ...Object.keys(variantEntry.allFields)]);
+  return getFieldTypes(variantEntry.allFields).set(entry.discriminant, { kind: "primitive" });
+}
+
+function getFieldTypes(
+  fields: Record<string, FieldDef>,
+): Map<string, FieldTypeDescriptor> {
+  return new Map(Object.entries(fields).map(([name, field]) => [name, field.type]));
+}
+
+/** The record or union model a field of this type holds, if it holds exactly one. */
+function getEmbeddedModelName(type: FieldTypeDescriptor | undefined): string | undefined {
+  if (type?.kind === "optional") {
+    return getEmbeddedModelName(type.inner);
+  }
+  return type?.kind === "modelRef" ? type.model : undefined;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value != null && !Array.isArray(value);
 }
 
 export function getRecordSnapshot(
